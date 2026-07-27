@@ -1,0 +1,17 @@
+# Lean build artifacts
+.lake/
+build/
+*.olean
+*.olean.hash
+*.ilean
+*.olean.trace
+
+# Editor state
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS clutter
+.DS_Store
+Thumbs.db
