@@ -184,21 +184,6 @@ be a subset of `{propext, Classical.choice, Quot.sound}`:
 6. `NTK.MathlibExt.Probability.chizat_bach_analytical_softplus_L2_unconditional`
    — norm-mismatch payoff of §4.4 (Family VII).
 
-## Citation
-
-If you use this artifact, please cite the paper:
-
-```bibtex
-@inproceedings{ntk-verified-kdd2027,
-  title     = {Compositional Lazy-Training Substrate for Verified
-               Neural Tangent Kernels},
-  booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge
-               Discovery and Data Mining (KDD '27)},
-  year      = {2027},
-  note      = {To appear.}
-}
-```
-
 ## License
 
 MIT (see [`LICENSE`](./LICENSE)). Portions of `Foundations/` derive from
