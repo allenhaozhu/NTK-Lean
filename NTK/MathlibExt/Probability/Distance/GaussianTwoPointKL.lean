@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -32,7 +32,7 @@ minimax-lower-bound chain of Bach (2024) §3.7 — can compose against
 the scalar KL value without committing to a particular
 measure-theoretic surface.
 
-The companion module `LTFP/MathlibExt/Probability/Distance/Pinsker.lean`
+The companion module `NTK/MathlibExt/Probability/Distance/Pinsker.lean`
 supplies the Pinsker-bound function `pinskerBound x := √(x/2)`. The
 composition lemma `gaussianTwoPointPinskerBound` evaluates the Pinsker
 upper bound on the Gaussian-KL value:

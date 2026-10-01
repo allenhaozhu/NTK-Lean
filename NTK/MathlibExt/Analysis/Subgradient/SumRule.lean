@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -22,7 +22,7 @@ optimum.
 
 The setting is the concrete real Hilbert space `Fin d → ℝ` with the
 standard dot product `⟨a, b⟩ = ∑ᵢ aᵢ bᵢ`, matching the convention of
-`NTK.Ch08_Sparse.L1` and `NTK.MathlibExt.Analysis.Subgradient.L1`.
+`NTK.Sparse.L1` and `NTK.MathlibExt.Analysis.Subgradient.L1`.
 
 ## Main definitions
 
@@ -69,7 +69,7 @@ algebraic role of the limit `t → 0⁺` in the directional-derivative
 proof, making the discharge a finite-arithmetic argument.
 
 Proposed Mathlib path: `Mathlib/Analysis/Convex/Subgradient/Basic.lean`.
-PR #39168 covers the scalar absolute-value subgradient; the generic
+A separate Mathlib contribution covers the scalar absolute-value subgradient; the generic
 `IsSubgradient` predicate and the easy-half sum rule are the natural
 next step.
 
@@ -423,7 +423,7 @@ theorem lasso_kkt_discharge_quadTight
 
 We instantiate `IsQuadraticTight` on the concrete squared-loss carrier
 `f(β) = (1/2) · ∑ᵢ (yᵢ − ∑ⱼ Xᵢⱼ βⱼ)²` used by the Lasso in
-`NTK.Ch08_Sparse.L1`. The design represents the design matrix `X` as a
+`NTK.Sparse.L1`. The design represents the design matrix `X` as a
 plain double-index function `Fin n → Fin d → ℝ` to keep the dependency
 surface minimal (no `Matrix.mulVec` / `Matrix.transpose` infrastructure).
 

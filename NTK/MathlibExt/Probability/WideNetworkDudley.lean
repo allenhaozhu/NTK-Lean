@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Allen Hao Zhu. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Probability.CoveringNumberEuclidean
 import NTK.MathlibExt.Probability.LinearClassClosedBallCover
@@ -67,9 +67,9 @@ To feed `dudley_entropy_integral'` on the squared-loss class one needs
 both (i) the lifted linearized-risk cover (provided here) AND (ii) an
 explicit numeric cardinality bound for that lifted cover, expressed
 on LTFP's internal `coveringNumber` (in
-`LTFP/Foundations/CoveringNumber.lean`). The Lipschitz-image-of-cover
+`NTK/Foundations/CoveringNumber.lean`). The Lipschitz-image-of-cover
 bridge `coveringNumber_image_lipschitz`
-(`LTFP/Foundations/CoveringNumber.lean`, landed `0a89656`) supplies
+(`NTK/Foundations/CoveringNumber.lean`, landed `0a89656`) supplies
 the link
 
   "if `f : X → Y` is `L`-Lipschitz on `A` and `C` is an `ε`-cover of
@@ -77,7 +77,7 @@ the link
    and `coveringNumber (f '' A) (L*ε) ≤ coveringNumber A ε`"
 
 stated on LTFP's `coveringNumber`. It is composed below with
-`dudley_entropy_integral'` (`LTFP/Foundations/DudleyEntropy.lean`) to
+`dudley_entropy_integral'` (`NTK/Foundations/DudleyEntropy.lean`) to
 give the end-to-end Rademacher complexity bound in terms of the
 parameter-ball cover via the `wide_network_linearizedRisk_*` family of
 theorems (`wide_network_linearizedRisk_covering_number_le` for the
@@ -91,6 +91,7 @@ the parameter-ball covering number at rescaled radius `x / (2 B R)`).
 open scoped NNReal ENNReal RealInnerProductSpace
 
 namespace NTK
+
 -- TODO(upstream-or-replace): this helper is largely redundant. Mathlib's
 -- `Metric.finite_approx_of_totallyBounded`
 -- (`Mathlib/Topology/MetricSpace/Pseudo/Basic.lean`) is strictly stronger:
@@ -368,8 +369,8 @@ theorem wide_network_param_ball_external_cover_card_tight
 /-! ### §35 closure: Rademacher complexity via Dudley + Lipschitz cover bridge
 
 Composes `coveringNumber_image_lipschitz` (from
-`LTFP/Foundations/CoveringNumber.lean`) with `dudley_entropy_integral'`
-(from `LTFP/Foundations/DudleyEntropy.lean`) and the parameter-ball
+`NTK/Foundations/CoveringNumber.lean`) with `dudley_entropy_integral'`
+(from `NTK/Foundations/DudleyEntropy.lean`) and the parameter-ball
 Lipschitz constant for the linearized squared-loss class. The result
 is a Dudley bound on the empirical Rademacher complexity of the
 linearized-risk class, indexed by the closed parameter ball, with the
@@ -1275,13 +1276,13 @@ the LHS integrability assumed as a hypothesis (`hint`). It does **not**:
   the wide-network hypotheses (it could in principle be derived from
   the bounded-loss bound `B²`, but doing so cleanly requires a
   measurability lemma for `empiricalRademacherComplexity_without_abs`
-  in the product variable, which is not yet in LTFP/Foundations);
+  in the product variable, which is not yet in NTK/Foundations);
 * connect to the *with-abs* `rademacherComplexity` from
-  `LTFP/Foundations/Defs.lean:38` — the standard symmetrisation argument
+  `NTK/Foundations/Defs.lean:38` — the standard symmetrisation argument
   in `NTK.Foundations.Main.uniform_deviation_expectation_le_two_smul_rademacher_complexity`
   bounds `E[uniformDeviation]` by `2 • rademacherComplexity` *with*
   absolute values inside the sup, whereas the Dudley chain in
-  `LTFP/Foundations/DudleyEntropy.lean` bounds the *without-abs*
+  `NTK/Foundations/DudleyEntropy.lean` bounds the *without-abs*
   variant. The remaining gap is the with-abs Dudley analogue, which
   is downstream of this theorem and not discharged here.
 
@@ -1614,7 +1615,7 @@ theorem wide_network_dudley_integral_paramBall_endpoint_bound_with_abs
 /-! ### Subtype-lift bridge: `paramBall` covering ≤ Euclidean external covering
 
 The bridge `coveringNumber_le_externalCoveringNumber`
-(`LTFP/Foundations/CoveringNumber.lean`) connects LTFP's internal
+(`NTK/Foundations/CoveringNumber.lean`) connects LTFP's internal
 `coveringNumber` to Mathlib's `externalCoveringNumber` *on the same
 space*. The endpoint Dudley integrand uses
 `coveringNumber (param_ball_subtype_univ_totallyBounded B_param) δ`
@@ -1741,7 +1742,7 @@ private lemma coveringNumber_paramBall_subtype_le_externalCoveringNumber_closedB
 
 End-to-end composition of three pieces:
 1. `covering_number_euclidean_ball` (`34db5c9`,
-   `LTFP/MathlibExt/Probability/CoveringNumberEuclidean.lean`): the
+   `NTK/MathlibExt/Probability/CoveringNumberEuclidean.lean`): the
    `(⌈2 √d B / δ⌉₊ + 1) ^ d` external-covering-number bound on the
    Euclidean closed ball.
 2. `coveringNumber_paramBall_subtype_le_externalCoveringNumber_closedBall`
@@ -2340,7 +2341,7 @@ theorem wide_network_expected_rademacher_with_abs_le_dudley_paramBall_of_ae
 
 The headline below explicitly chains the classical symmetrization
 bridge `uniform_deviation_expectation_le_two_smul_rademacher_complexity`
-(`LTFP/Foundations/Main.lean:23`) with the with-abs measure lift
+(`NTK/Foundations/Main.lean:23`) with the with-abs measure lift
 `wide_network_expected_rademacher_with_abs_le_dudley_paramBall_of_ae`
 above to bound the expected uniform deviation of the wide-network
 linearised-risk class by twice the Dudley integrand. This is the
@@ -2349,7 +2350,7 @@ ledger flagged as missing from the B8 N6 closure chain. -/
 
 /-- **Separable analogue of `uniform_deviation_expectation_le_two_smul_rademacher_complexity`.**
 
-The countable-index expectation bound in `LTFP/Foundations/Main.lean:23`
+The countable-index expectation bound in `NTK/Foundations/Main.lean:23`
 requires `[Countable ι]`. The wide-network parameter ball
 `{θ : EuclideanSpace ℝ (Fin d) // ‖θ‖ ≤ B_param}` is uncountable but
 separable and first-countable, so the bound lifts via the `denseSeq`
@@ -2536,7 +2537,7 @@ private theorem linearizedRiskFamily_measurable_in_data
 
 Explicitly composes the symmetrization expectation bound
 `uniform_deviation_expectation_le_two_smul_rademacher_complexity`
-(`LTFP/Foundations/Main.lean:23`, lifted to the separable parameter
+(`NTK/Foundations/Main.lean:23`, lifted to the separable parameter
 ball via `_separable` above) with the with-abs Dudley measure-lift
 `wide_network_expected_rademacher_with_abs_le_dudley_paramBall_of_ae`
 (above in this file) to obtain the headline end-to-end bound
@@ -2579,7 +2580,7 @@ This theorem requires three hypothesis bundles:
 The first hypothesis is the cost of the symmetrization bridge —
 `uniform_deviation_expectation_le_two_smul_rademacher_complexity_separable_ae`
 discharges the standard symmetrization argument from
-`LTFP/Foundations/Main.lean` via a clipping reduction to the pointwise
+`NTK/Foundations/Main.lean` via a clipping reduction to the pointwise
 version. -/
 theorem wide_network_expected_uniform_deviation_le_two_dudley_paramBall_iid
     {d m : ℕ}
@@ -3511,7 +3512,7 @@ The polynomial-rate bound
 `wide_network_expected_uniform_deviation_le_explicit_polynomial_paramBall_iid`
 is stated for an i.i.d. product measure on the ambient data type
 `EuclideanSpace ℝ (Fin d) × ℝ`. The B8 N6 random-feature carrier
-(`LTFP/MathlibExt/Probability/RandomFeatureCarrier.lean`) and other
+(`NTK/MathlibExt/Probability/RandomFeatureCarrier.lean`) and other
 downstream consumers parametrize their data through a feature map
 `φ : Ω → EuclideanSpace ℝ (Fin d) × ℝ`, with `Ω` a possibly different
 source data type. The following corollary lifts the polynomial bound

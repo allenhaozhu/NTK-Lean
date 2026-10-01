@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.Real
@@ -34,7 +34,7 @@ Per the honesty note attached to `RandomFeatureDynamics.lean`:
 > NOT establish hidden-weight lazy training, does NOT derive
 > parameter movement from coercivity, and does NOT prove the full
 > Bach (2024) lazy-NTK theorem. Those require the full lazy-NTK
-> model in `LTFP/MathlibExt/Probability/NTKLazyCarrier.lean`.
+> model in `NTK/MathlibExt/Probability/NTKLazyCarrier.lean`.
 
 ## Main result
 
@@ -136,7 +136,7 @@ We package the output-layer-only random-feature loss into the
 `randomFeatureRiskFamily` shape and discharge the end-to-end polynomial
 generalization bound by composing the random-feature definitions with
 the `_pullback` corollary of the wide-network polynomial bound
-(see `LTFP/MathlibExt/Probability/WideNetworkDudley.lean`).
+(see `NTK/MathlibExt/Probability/WideNetworkDudley.lean`).
 
 The carrier predicate is the bridge identity
 
@@ -153,7 +153,7 @@ carrier**, *conditional on* bounded-feature, bounded-residual,
 empirical-norm, measurability/transport, and integrability
 hypotheses. It does NOT establish hidden-weight lazy training, full
 NTK linearization, or full Bach 2024 lazy-NTK theorem; those are
-treated separately in `LTFP/MathlibExt/Probability/NTKLazyCarrier.lean`.
+treated separately in `NTK/MathlibExt/Probability/NTKLazyCarrier.lean`.
 -/
 
 /-- **Random-feature squared-loss family**, indexed by the closed

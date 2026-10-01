@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Probability.NTKConcentration
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
@@ -12,7 +12,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 **R4 NTK Part E1a** (atomic step in the σ' extension of the σ-block
 random-feature NTK Bernstein concentration, parts A–D in
-`LTFP/MathlibExt/Probability/NTKConcentration*.lean`).
+`NTK/MathlibExt/Probability/NTKConcentration*.lean`).
 
 Setting: a one-hidden-layer neural network with width `m`, iid init
 `(w_j, b_j) ~ ν`, and a bounded derivative `σ' : ℝ → ℝ` with

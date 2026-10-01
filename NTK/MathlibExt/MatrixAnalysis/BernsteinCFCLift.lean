@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Allen Hao Zhu. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Analysis.Exp.BernsteinRemainder
 import NTK.MathlibExt.MatrixAnalysis.MatrixCFCContinuity
@@ -17,7 +17,7 @@ This module lifts the scalar Bennett-Bernstein remainder bound
   `Real.exp y ≤ 1 + y + y^2 / (2 * (1 - b / 3))`   for `|y| ≤ b` with `0 ≤ b < 3`
 
 (see `Real.exp_le_one_add_self_add_sq_div_of_abs_le` in
-`LTFP/MathlibExt/Analysis/Exp/BernsteinRemainder.lean`) to a **Loewner**
+`NTK/MathlibExt/Analysis/Exp/BernsteinRemainder.lean`) to a **Loewner**
 operator inequality on Hermitian matrices via the continuous functional
 calculus.
 

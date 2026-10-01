@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Probability.NTKConcentration
 import NTK.MathlibExt.Analysis.Matrix.OpNormByMax
@@ -125,7 +125,7 @@ lemma sum_centeredNeuronNTKSummand_eq_deviation
 /-! ### R4 NTK Part C — per-summand bounds for matrix Bernstein
 
 The lemmas below establish the four side conditions consumed by
-`Matrix.bernstein_full` (`LTFP/MathlibExt/MatrixAnalysis/MatrixBernsteinFinal.lean`):
+`Matrix.bernstein_full` (`NTK/MathlibExt/MatrixAnalysis/MatrixBernsteinFinal.lean`):
 
 1. **Hermitian**: `(neuronNTKMatrixC σ xs wb).IsHermitian` and the centered
    summand is Hermitian.
@@ -222,7 +222,7 @@ lemma centeredNeuronNTKSummand_isHermitian
 /-! #### Op-norm bound via entrywise sup (ℂ version)
 
 The ℂ-valued analogue of `Matrix.l2_opNorm_le_card_mul_of_entry_le`
-lives in `LTFP/MathlibExt/Analysis/Matrix/OpNormByMax.lean` as
+lives in `NTK/MathlibExt/Analysis/Matrix/OpNormByMax.lean` as
 `Matrix.l2_opNorm_le_card_mul_of_entry_le_C` (sibling of the ℝ-version
 previously defined there). The bound below feeds the per-summand
 op-norm estimates used by matrix Bernstein. -/

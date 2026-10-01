@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -33,7 +33,7 @@ provides a worked instance for the canonical quadratic `f y = y² / 2`.
 ## Status
 
 The discrete iteration developed below acts as the formal anchor for
-downstream optimisation results in LTFP-Lean. In addition, this file now
+downstream optimisation results in this library. In addition, this file now
 provides a **continuous-time gradient flow** layer built on top of
 `Mathlib.Analysis.ODE.PicardLindelof` and `Mathlib.Analysis.ODE.Gronwall`:
 

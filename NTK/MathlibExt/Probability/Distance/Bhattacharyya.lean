@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Probability.TotalVariation
 import NTK.MathlibExt.Probability.Distance.Pinsker
@@ -120,11 +120,11 @@ What is now available:
 
 The composition `tvDist² ≤ 1 - bhattacharyya² ≤ 1 - exp(-KL)` is now an
 A-class theorem; see
-`NTK.Ch15_LowerBounds.tvDist_le_sqrt_one_sub_exp_neg_klDiv`.
+`NTK.LowerBounds.tvDist_le_sqrt_one_sub_exp_neg_klDiv`.
 
 The Le Cam discharge is exposed downstream by
 `tvDist_le_sqrt_one_sub_exp_neg_of_bhattacharyya_kl` in
-`LTFP/Ch15_LowerBounds/Statistical.lean`, which now requires only the
+`NTK/LowerBounds/Statistical.lean`, which now requires only the
 Jensen-on-`-log` hypothesis as input.
 
 ## References

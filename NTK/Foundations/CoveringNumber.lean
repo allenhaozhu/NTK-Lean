@@ -381,7 +381,7 @@ open `(2 * ε)`-cover, hence:
 
 This bridge allows substituting the explicit Euclidean covering count
 `(⌈2 * √d * B / δ⌉₊ + 1) ^ d` (proved for `externalCoveringNumber` in
-`LTFP/MathlibExt/Probability/CoveringNumberEuclidean.lean`) into the
+`NTK/MathlibExt/Probability/CoveringNumberEuclidean.lean`) into the
 endpoint Dudley integrand (which uses LTFP's internal `coveringNumber`).
 -/
 

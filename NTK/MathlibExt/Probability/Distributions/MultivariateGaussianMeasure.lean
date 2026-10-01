@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -41,7 +41,7 @@ general infrastructure at `Mathlib.Probability.Distributions.Gaussian.Multivaria
   `multivariateGaussian_zero_one`, `stdGaussian_map`,
   `stdGaussian_eq_map_pi_orthonormalBasis`, `map_pi_eq_stdGaussian`
 
-The PR requires `leanprover/lean4:v4.29.0-rc6` or later. The LTFP-Lean
+The PR requires `leanprover/lean4:v4.29.0-rc6` or later. This library
 project is currently pinned to `v4.27.0-rc1`. When the toolchain bumps
 to `v4.29+` (for any reason — likely needed eventually for other Mathlib
 features), this file should be deleted and replaced with
@@ -68,7 +68,7 @@ features), this file should be deleted and replaced with
 - `regressionCLM`, `observationJointMap`, `posSemidef_sq_smul_one`.
 
 These should be salvaged into a smaller dedicated file (e.g.,
-`LTFP/MathlibExt/Probability/Distributions/GaussianObservationKernel.lean`)
+`NTK/MathlibExt/Probability/Distributions/GaussianObservationKernel.lean`)
 that imports from upstream Mathlib.
 
 -/

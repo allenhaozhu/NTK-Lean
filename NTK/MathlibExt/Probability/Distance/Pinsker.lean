@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Probability.TotalVariation
 import Mathlib.InformationTheory.KullbackLeibler.Basic
@@ -48,7 +48,7 @@ requires either:
 Neither is currently exposed by `Mathlib.InformationTheory.KullbackLeibler.Basic`
 in a directly chainable form. This module therefore captures only the
 **algebraic skeleton**, leaving the integral step as a documented gap --
-consistent with the LTFP-Lean policy of registering Tier-C theorems without
+consistent with the library policy of registering Tier-C theorems without
 `sorry`.
 
 ## Main definitions / results

@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Order.Monotone.Basic
@@ -71,16 +71,16 @@ the Le Cam minimax-lower-bound derivation.
 
 This module composes with:
 
-* `LTFP/MathlibExt/Probability/LeCam.lean` — the `leCamBound Δ tv` scalar
+* `NTK/MathlibExt/Probability/LeCam.lean` — the `leCamBound Δ tv` scalar
   (testing-error lower bound `Δ/2 · (1 - tv)`). The Bayes-risk bound
   here is the *squared-loss* analogue: factor of `Δ²/4` instead of
   `Δ/2`, because the loss is the squared distance and the optimal
   testing error is `1/2` (not `0`).
-* `LTFP/MathlibExt/Probability/Distance/Pinsker.lean` — the
+* `NTK/MathlibExt/Probability/Distance/Pinsker.lean` — the
   `pinsker_inequality_tvDist` family, supplying `tv ≤ √(KL/2)` so the
   two-point Bayes-risk bound becomes `(Δ²/4) · (1 - √(KL/2))` once a
   closed-form KL gap between the hypothesis distributions is in scope.
-* `LTFP/Ch03_LinearLeastSquares/FixedDesign.lean` — the
+* `NTK/LinearLeastSquares/FixedDesign.lean` — the
   `mourtada_two_point_testing_anchor` and the family of `ols_minimax_*`
   carriers. The two-point Bayes-risk bound is the missing algebraic
   step between `sup_ge_bayes_average` (already there for finite priors)
@@ -206,7 +206,7 @@ risk values `R₀, R₁`, the average is at most the maximum:
 `(R₀ + R₁) / 2 ≤ max R₀ R₁`.
 
 This is the binary-prior case of `sup_ge_bayes_average` in
-`LTFP/Ch03_LinearLeastSquares/FixedDesign.lean`, specialized to two
+`NTK/LinearLeastSquares/FixedDesign.lean`, specialized to two
 points (no Fintype Nonempty plumbing needed). -/
 theorem average_le_max_of_pair (R₀ R₁ : ℝ) :
     (R₀ + R₁) / 2 ≤ max R₀ R₁ := by

@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import Mathlib.Algebra.Group.Pi.Units
 import Mathlib.Analysis.Matrix.PosDef
@@ -55,7 +55,7 @@ Unitary.coe_star_mul_self → trace_diagonal`.
 
 * Real-symmetric specialization (`Matrix n n ℝ` directly, without the
   `ℂ` coercion) and wiring into the LTFP Bach §3.7 carrier
-  (`LTFP/Ch03_LinearLeastSquares/FixedDesign.lean`) are deferred. The
+  (`NTK/LinearLeastSquares/FixedDesign.lean`) are deferred. The
   identity proven here over `ℂ` is sufficient for the spectral lift of
   Node 3; the downstream `gaussianBayesRiskScalar_eq` plug-in is the
   next dispatch.

@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
@@ -41,7 +41,7 @@ Bhattacharyya/Hellinger rather than KL — can compose against the scalar
 BH value without committing to a particular measure-theoretic surface.
 
 The companion module
-`LTFP/MathlibExt/Probability/Distance/Bhattacharyya.lean` supplies the
+`NTK/MathlibExt/Probability/Distance/Bhattacharyya.lean` supplies the
 measure-theoretic Bhattacharyya affinity `bhattacharyya μ ν`, the
 squared Hellinger distance `hellingerSquared μ ν := 2(1 - bhattacharyya
 μ ν)`, and the Le Cam estimate

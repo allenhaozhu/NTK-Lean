@@ -24,6 +24,7 @@ import NTK.MathlibExt.Analysis.InnerProductSpace.AronszajnCompletion
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 namespace NTK
+
 open NTK.MathlibExt.Analysis
 
 variable {𝒳 : Type*} {n : ℕ}
@@ -340,7 +341,7 @@ as *inputs*. They do not construct the RKHS from the kernel alone — the
 Stage-2/3 Moore–Aronszajn completion (quotient of the free pre-RKHS by
 the seminorm kernel, followed by metric completion to a Hilbert space)
 is the documented Mathlib-side gap tracked at
-`LTFP/MathlibExt/Analysis/InnerProductSpace/RKHS.lean` (see the
+`NTK/MathlibExt/Analysis/InnerProductSpace/RKHS.lean` (see the
 `preRKHSCore_of_psd_kernel` deferral block there). The Stage-1
 algebraic pre-RKHS on the free vector space `𝒳 →₀ ℝ` is supplied; the
 quotient-and-complete passage to a Hilbert space is mechanical but
@@ -352,7 +353,7 @@ section FeatureMapRepresenter
 
 variable {𝒳 : Type*} {K : 𝒳 → 𝒳 → ℝ}
 
--- See `LTFP/MathlibExt/Analysis/InnerProductSpace/RKHS.lean` for the
+-- See `NTK/MathlibExt/Analysis/InnerProductSpace/RKHS.lean` for the
 -- in-file Stage-2/3 deferral block that would turn the theorems below
 -- into a true kernel-alone Moore–Aronszajn discharge.
 
@@ -455,7 +456,7 @@ a reproducing realisation of the kernel. This section closes the
 caller's obligation for *every* symmetric PSD kernel, by using the
 Aronszajn separation-quotient pre-RKHS
 `KernelRKHSQuotient K` (built in
-`LTFP/MathlibExt/Analysis/InnerProductSpace/AronszajnCompletion.lean`)
+`NTK/MathlibExt/Analysis/InnerProductSpace/AronszajnCompletion.lean`)
 as the ambient inner-product space and the canonical Aronszajn feature
 map `KernelRKHSQuotient.feature` as the feature realisation. The
 reproducing identity is supplied by

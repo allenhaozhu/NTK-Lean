@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Allen Hao Zhu. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.LinearAlgebra.HermitianRegularizedInv
 import NTK.MathlibExt.Probability.Distributions.MultivariateGaussian
@@ -23,7 +23,7 @@ risk. The scalarization itself is the parametric hypothesis `hscalar`.
 Note: this is NOT a full closure of the B4 Node 3 OLS-minimax carrier.
 That requires the quantified Gaussian-conjugate finite-prior hypothesis
 and measure-theoretic posterior integration tracked separately in
-`LTFP/Ch03_LinearLeastSquares/FixedDesign.lean`.
+`NTK/LinearLeastSquares/FixedDesign.lean`.
 -/
 
 namespace NTK.MathlibExt.Probability.Distributions

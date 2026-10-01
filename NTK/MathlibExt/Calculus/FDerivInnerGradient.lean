@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Allen Hao Zhu. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -17,7 +17,7 @@ gradient vector `gradient f x : E`. Mathlib provides this in the
 
   `⟪gradient f x, y⟫ = fderiv ℝ f x y`.
 
-Downstream LTFP-Lean clients (notably §56's
+Downstream clients in this library (notably §56's
 `ntk_concentration_to_lazy_linearization_via_hessian_bound`) need the
 reverse orientation:
 

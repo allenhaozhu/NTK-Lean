@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Allen Hao Zhu. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Calculus.FullNetworkL2
 import Mathlib.Analysis.InnerProductSpace.Basic

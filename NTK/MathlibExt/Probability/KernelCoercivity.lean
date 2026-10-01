@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.Basic
@@ -26,7 +26,7 @@ deterministic transfer step on the **good event** where the
 empirical-to-population deviation is small in `l²` operator norm
 (supplied by the concentration result
 `empiricalNTK_opNorm_concentration_param` in
-`LTFP/MathlibExt/Probability/NTKConcentration.lean`).
+`NTK/MathlibExt/Probability/NTKConcentration.lean`).
 
 ## Main definitions
 

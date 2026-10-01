@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -111,7 +111,7 @@ version will be phrased in terms of `fderiv` with the same trade-off.
 * Yurii Nesterov, *Lectures on Convex Optimization*, 2nd ed., Springer,
   2018, §2.1 (descent lemma, Theorem 2.1.5).
 * Francis Bach, *Learning Theory from First Principles*, MIT Press,
-  2024, §5.1 (gradient descent on smooth functions; the LTFP-Lean
+  2024, §5.1 (gradient descent on smooth functions; the parent library
   downstream that motivates this PR).
 * Stephen Boyd and Lieven Vandenberghe, *Convex Optimization*,
   Cambridge University Press, 2004, §9.3 (gradient methods).

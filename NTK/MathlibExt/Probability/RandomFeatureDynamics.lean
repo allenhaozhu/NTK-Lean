@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Gradient.Basic
@@ -37,7 +37,7 @@ random-feature model is the cleaner cousin: it is the first-order
 linearization of the full network where the hidden-layer Jacobian is
 not used. The label `RandomFeatureDynamics` is chosen for honesty —
 downstream files that need the *full* lazy-NTK model must build on
-top of `LTFP/MathlibExt/Probability/NTKLazyCarrier.lean`, not on this
+top of `NTK/MathlibExt/Probability/NTKLazyCarrier.lean`, not on this
 file.
 
 ## Main definitions
@@ -51,8 +51,8 @@ file.
 ## Encoding choices
 
 We construct the random-feature vector with `WithLp.toLp 2 (fun j => ...)`,
-matching the existing pattern in `LTFP/Foundations/PseudoMetric.lean`,
-`LTFP/MathlibExt/Probability/CoveringNumberEuclidean.lean`, etc.
+matching the existing pattern in `NTK/Foundations/PseudoMetric.lean`,
+`NTK/MathlibExt/Probability/CoveringNumberEuclidean.lean`, etc.
 `EuclideanSpace ℝ (Fin m)` is definitionally `PiLp 2 (fun _ : Fin m => ℝ)`,
 so we use `WithLp.toLp` as the constructor.
 
@@ -100,7 +100,7 @@ input `x`, the random-feature network output is the inner product of
 This is the *random-feature regime* prediction; only `a` participates
 as a tunable parameter. Cf. the *full* lazy-NTK model where hidden
 weights are also (first-order) trainable, which is treated separately
-in `LTFP/MathlibExt/Probability/NTKLazyCarrier.lean`. -/
+in `NTK/MathlibExt/Probability/NTKLazyCarrier.lean`. -/
 noncomputable def lazyNet
     {d m : ℕ} (σ : ℝ → ℝ)
     (ω : Fin m → EuclideanSpace ℝ (Fin d) × ℝ)

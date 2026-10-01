@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -68,7 +68,7 @@ scalar-Hoeffding rate `O(n / √m)` in operator norm.
   (2 σ_inf⁴))`, obtained by composing the per-entry tail with a
   union bound over the `n²` matrix entries and the matrix-norm glue
   lemma `Matrix.l2_opNorm_le_card_mul_of_entry_le` from
-  `LTFP/MathlibExt/Analysis/Matrix/OpNormByMax.lean`.
+  `NTK/MathlibExt/Analysis/Matrix/OpNormByMax.lean`.
 * `ntk_concentration_scalar_hoeffding` — the named-rate form: with
   probability at least `1 − δ`,
   `‖K̂_m − K‖_op ≤ n · σ_inf² · √(2 log(2 n² / δ) / m)`. This is
@@ -89,11 +89,11 @@ multi-week upstream work, NOT a v1 wiring task:
    currently a multi-week Mathlib gap.
 2. **Carrier-facing wide-network theorem** composing this
    concentration side with the deterministic Taylor remainder
-   (`LTFP/MathlibExt/Calculus/TaylorRemainderBallRight.lean`) into a
+   (`NTK/MathlibExt/Calculus/TaylorRemainderBallRight.lean`) into a
    wide-network learning rate. The Taylor side is currently 1D
    scalar `f : ℝ → ℝ`; bridging to the multivariate parameter space
    that matches `lazy_training_linearization_from_taylor`
-   (`LTFP/MathlibExt/Analysis/LazyTrainingLinearization.lean`)
+   (`NTK/MathlibExt/Analysis/LazyTrainingLinearization.lean`)
    requires (a) a multivariate Hessian Taylor bound and (b) a
    parameter-movement bound `‖θt − θ₀‖ ≤ A/√m` derived from this
    NTK concentration. Both are days+ infrastructure, deferred.

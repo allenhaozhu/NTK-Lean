@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -29,7 +29,7 @@ with mean `μ : Fin d → ℝ` and positive-definite covariance
 with respect to Lebesgue measure on `Fin d → ℝ`. This module
 contains the **algebraic / pointwise** layer of that distribution
 and is enough to derive the closed-form scalar Bayes risk used by
-`NTK.Ch03_LinearLeastSquares.FixedDesign.ols_minimax_bayes_prior`
+`NTK.LinearLeastSquares.FixedDesign.ols_minimax_bayes_prior`
 (Bach (2024) §3.7).
 
 ## Scope and design choices
@@ -412,7 +412,7 @@ content with a clean algebraic identity:
 
 Combined with `gaussianBayesRiskScalar_tendsto_atTop`, it gives the
 two ingredients used by the OLS minimax-via-Bayes reduction in
-`NTK.Ch03_LinearLeastSquares.FixedDesign`. -/
+`NTK.LinearLeastSquares.FixedDesign`. -/
 lemma gaussianBayesRiskScalar_identity
     (σSq : ℝ) (d : ℕ) (n : ℕ) (lam : ℝ)
     (hlam : 0 ≤ lam) (hσ : 0 ≤ σSq) (hn : 0 < n) :

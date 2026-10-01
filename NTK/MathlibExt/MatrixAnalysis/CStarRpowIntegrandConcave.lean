@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Allen Hao Zhu. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
 import Mathlib.Analysis.Convex.Function
@@ -27,7 +27,7 @@ for `p ∈ (0, 1)` and `t > 0`, where `A` is any non-unital C⋆-algebra.
 
 We reduce to the shifted-resolvent concavity
 `CFC.concaveOn_one_sub_one_add_inv_real` from
-`LTFP/MathlibExt/MatrixAnalysis/CStarShiftedResolventConcave.lean`.
+`NTK/MathlibExt/MatrixAnalysis/CStarShiftedResolventConcave.lean`.
 
 1. **`t = 1` reduction (`A.1`).** The scalar identity
    `rpowIntegrand₀₁ p 1 x = 1 - (1 + x)⁻¹` (after `1 ^ p = 1` and

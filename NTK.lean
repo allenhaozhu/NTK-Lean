@@ -5,11 +5,14 @@ This library depends only on Mathlib. Every theorem on the verified path
 has axiom set ⊆ {propext, Classical.choice, Quot.sound} (checkable via
 `#print axioms` on the flagship theorems).
 
-Building this umbrella file transitively compiles the entire 208-file
-closure required by the paper's headline results.
+Building this umbrella file transitively compiles the full closure
+required by the paper's headline results.
 -/
 
 -- Flagship NTK theorems (paper's main verified path)
+-- End-to-end: whp lazy training of the full network under gradient flow
+import NTK.MathlibExt.Probability.NTKLazyTrainingWhpExists
+import NTK.MathlibExt.Probability.NTKGradientFlowExistence
 import NTK.MathlibExt.Probability.NTKLazyTrainingEndToEnd
 import NTK.MathlibExt.Probability.NTKConcentrationMatrixBernsteinTightened
 import NTK.MathlibExt.MatrixAnalysis.RowCovarianceLoewner

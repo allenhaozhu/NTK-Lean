@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Probability.GradNeuronNTK
 import NTK.MathlibExt.Probability.NTKMatrixSummand
@@ -15,23 +15,23 @@ import Mathlib.LinearAlgebra.Matrix.Hermitian
 # Matrix-valued centered gradient-block NTK summand (matrix Bernstein adapter)
 
 **R4 NTK Part E1b.** Gradient-block analogue of the σ-block adapter in
-`LTFP/MathlibExt/Probability/NTKMatrixSummand.lean`. Builds the
+`NTK/MathlibExt/Probability/NTKMatrixSummand.lean`. Builds the
 matrix-valued centered summand for the **gradient block** (`σ'`)
 random-feature NTK, supplying the Hermitian-ness, integral-zero,
 operator-norm and variance-norm side conditions consumed by
 `Matrix.bernstein_full`
-(`LTFP/MathlibExt/MatrixAnalysis/MatrixBernsteinFinal.lean`).
+(`NTK/MathlibExt/MatrixAnalysis/MatrixBernsteinFinal.lean`).
 
 The scalar gradient-block contribution is
 
   `gradNeuronNTK σ' x x' wb = σ'(⟨w, x⟩ + b) · σ'(⟨w, x'⟩ + b) · ⟨x, x'⟩`
 
-(see `LTFP/MathlibExt/Probability/GradNeuronNTK.lean`, Part E1a). The
+(see `NTK/MathlibExt/Probability/GradNeuronNTK.lean`, Part E1a). The
 entrywise pointwise envelope is `|gradNeuronNTK σ' x x' wb| ≤ M'² · G`
 whenever `|σ' z| ≤ M'` and `|⟨x, x'⟩| ≤ G`, so the matrix
 `(a, b) ↦ gradNeuronNTK σ' (xs a) (xs b) wb` has entrywise bound
 `M'² · G` and the operator-norm machinery from
-`LTFP/MathlibExt/Analysis/Matrix/OpNormByMax.lean`
+`NTK/MathlibExt/Analysis/Matrix/OpNormByMax.lean`
 (`Matrix.l2_opNorm_le_card_mul_of_entry_le_C`) gives
 `‖·‖ ≤ n · (M'² · G)`.
 
@@ -134,7 +134,7 @@ block contribution carries an extra data-Gram factor `⟨x, x'⟩` bounded
 by `G`). The Loewner form of the variance bound (consumed by
 `Matrix.bernstein_full`) follows from the operator-norm bound on each
 summand plus the standard Hermitian fact `H² ≤ ‖H‖²_op • 1`, supplied
-upstream in `LTFP/MathlibExt/MatrixAnalysis/BernsteinCFCLift.lean`. -/
+upstream in `NTK/MathlibExt/MatrixAnalysis/BernsteinCFCLift.lean`. -/
 
 /-! #### Hermitian-ness -/
 

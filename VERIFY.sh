@@ -5,7 +5,8 @@
 #   1. Zero-sorry scan across the verified path.
 #   2. Axiom audit — every flagship theorem's #print axioms output must
 #      be a subset of {propext, Classical.choice, Quot.sound}.
-#   3. Calibration reproduction — #eval kappa returns 84.0843 and 112.6958.
+#   3. Numerical calibration (Float #eval, NOT a proof) — kappa prints
+#      84.0843 and 112.6958.
 #
 # Assumes `lake build` has completed successfully. Run from repo root.
 
@@ -47,24 +48,47 @@ AUDIT_FILE="$(mktemp --suffix=.lean)"
 trap 'rm -f "$AUDIT_FILE"' EXIT
 
 cat > "$AUDIT_FILE" <<'EOF'
+import NTK.MathlibExt.Probability.NTKLazyTrainingWhpExists
+import NTK.MathlibExt.Probability.NTKGradientFlowExistence
+import NTK.MathlibExt.Probability.NTKGradientFlowBootstrap
 import NTK.MathlibExt.Probability.NTKLazyTrainingEndToEnd
 import NTK.MathlibExt.Probability.NTKConcentrationMatrixBernsteinTightened
+import NTK.MathlibExt.MatrixAnalysis.MatrixBernsteinFinal
 import NTK.MathlibExt.MatrixAnalysis.RowCovarianceLoewner
-import NTK.MathlibExt.Probability.ChizatBachAnalytical
 import NTK.MathlibExt.Probability.ChizatBachEnergyMovementL2
 import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
-import NTK.MathlibExt.Topology.UAT
 
-#print axioms NTK.ntk_lazy_training_carrier_parametric
+-- End-to-end lazy training (w.h.p., existence + uniqueness + decay, all T)
+#print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform
+-- Existence / uniqueness of the gradient flow
+#print axioms ProbabilityTheory.exists_fullNet_gradient_flow
+#print axioms ProbabilityTheory.fullNet_gradient_flow_unique
+-- Deterministic lazy training along the flow (bootstrap, drift, decay)
+#print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training
+-- Matrix Bernstein and the row-covariance tightening
+#print axioms Matrix.bernstein_full
 #print axioms ProbabilityTheory.ntk_matrix_bernstein_tightened
 #print axioms Matrix.row_covariance_loewner_bound
-#print axioms NTK.MathlibExt.Probability.chizatBachBound_ofAnalytical
+-- Earlier compositional carrier and the conditional L2 Chizat-Bach bound
+#print axioms NTK.ntk_lazy_training_carrier_parametric
 #print axioms NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded
 #print axioms NTK.MathlibExt.Probability.chizat_bach_analytical_softplus_L2_unconditional
 EOF
 
 AXIOM_OUT=$(lake env lean "$AUDIT_FILE" 2>&1 || true)
 echo "$AXIOM_OUT" | sed -n 's/^/     /p'
+
+# Every #print axioms line must have produced an axiom report (no errors).
+EXPECTED=$(grep -c '^#print axioms' "$AUDIT_FILE")
+GOT=$(echo "$AXIOM_OUT" | grep -c 'depends on axioms' || true)
+if echo "$AXIOM_OUT" | grep -q 'error'; then
+  echo "     ${RED}FAIL${RST}  Lean reported an error while printing axioms."
+  exit 1
+fi
+if [ "$GOT" -ne "$EXPECTED" ]; then
+  echo "     ${RED}FAIL${RST}  expected $EXPECTED axiom reports, got $GOT."
+  exit 1
+fi
 
 # Whitelist check: only {propext, Classical.choice, Quot.sound} allowed.
 # `#print axioms X` prints lines like:
@@ -87,7 +111,7 @@ else
 fi
 echo
 
-echo "${BOLD}[3/3]${RST} Calibration reproduction (#eval kappa) ..."
+echo "${BOLD}[3/3]${RST} Numerical calibration (Float #eval kappa; numerics, not certified) ..."
 CALIB=$(mktemp --suffix=.lean)
 trap 'rm -f "$AUDIT_FILE" "$CALIB"' EXIT
 cat > "$CALIB" <<'EOF'

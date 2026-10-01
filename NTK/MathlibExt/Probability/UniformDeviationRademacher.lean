@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Allen Hao Zhu. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import NTK.Foundations.Main
 
@@ -10,10 +10,10 @@ import NTK.Foundations.Main
 
 Single import point for the symmetrization-based uniform-deviation
 Rademacher bound used by the wide-network chains (B8 N6 path in
-`LTFP/MathlibExt/Probability/WideNetworkDudley.lean`). Pure aliasing
+`NTK/MathlibExt/Probability/WideNetworkDudley.lean`). Pure aliasing
 re-export — no new mathematical content. The underlying proofs live in
-`LTFP/Foundations/Main.lean` and chain through the symmetrization API
-from `LTFP/Foundations/Rademacher.lean`.
+`NTK/Foundations/Main.lean` and chain through the symmetrization API
+from `NTK/Foundations/Rademacher.lean`.
 
 The shim re-exports the **mean-of-uniform-deviation family**:
 
@@ -48,7 +48,7 @@ namespace NTK.MathlibExt.Probability.UniformDeviationRademacher
 The expected empirical uniform deviation under the product measure
 `μⁿ` is bounded by twice the population Rademacher complexity of the
 function class. The symmetrization argument feeding the B8 N6 with-abs
-Dudley chain. See `LTFP/Foundations/Main.lean`. -/
+Dudley chain. See `NTK/Foundations/Main.lean`. -/
 alias uniform_deviation_expectation_le_two_smul_rademacher_complexity :=
   _root_.uniform_deviation_expectation_le_two_smul_rademacher_complexity
 
@@ -56,7 +56,7 @@ alias uniform_deviation_expectation_le_two_smul_rademacher_complexity :=
 deviation.** For a class of `[−b, b]`-bounded measurable functions,
 the probability that the empirical uniform deviation exceeds its mean
 by `ε` is at most `exp(−ε²·t·n)` whenever `t · b² ≤ 1/2`. See
-`LTFP/Foundations/Main.lean`. -/
+`NTK/Foundations/Main.lean`. -/
 alias uniform_deviation_mcdiarmid_tail :=
   _root_.uniform_deviation_mcdiarmid_tail
 
@@ -64,25 +64,25 @@ alias uniform_deviation_mcdiarmid_tail :=
 Combines `uniform_deviation_expectation_le_two_smul_rademacher_complexity`
 with `uniform_deviation_mcdiarmid_tail` to obtain
 `P(2·Rad + ε ≤ supDev) ≤ exp(−ε²·t·n)` for a countable family of
-bounded measurable functions. See `LTFP/Foundations/Main.lean`. -/
+bounded measurable functions. See `NTK/Foundations/Main.lean`. -/
 alias uniform_deviation_tail_bound_countable :=
   _root_.uniform_deviation_tail_bound_countable
 
 /-- Re-export: **optimized countable-class tail bound** with the
 explicit choice `t = 1 / (2 b²)`, giving the closed-form rate
-`exp(−ε²·n / (2 b²))`. See `LTFP/Foundations/Main.lean`. -/
+`exp(−ε²·n / (2 b²))`. See `NTK/Foundations/Main.lean`. -/
 alias uniform_deviation_tail_bound_countable_of_pos :=
   _root_.uniform_deviation_tail_bound_countable_of_pos
 
 /-- Re-export: **separable-class tail bound on the uniform deviation.**
 Lifts the countable tail bound to a separable index space via a dense
 sequence and continuity of the family pointwise in the index. See
-`LTFP/Foundations/Main.lean`. -/
+`NTK/Foundations/Main.lean`. -/
 alias uniform_deviation_tail_bound_separable :=
   _root_.uniform_deviation_tail_bound_separable
 
 /-- Re-export: **optimized separable-class tail bound** with
-`t = 1 / (2 b²)`. See `LTFP/Foundations/Main.lean`. -/
+`t = 1 / (2 b²)`. See `NTK/Foundations/Main.lean`. -/
 alias uniform_deviation_tail_bound_separable_of_pos :=
   _root_.uniform_deviation_tail_bound_separable_of_pos
 

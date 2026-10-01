@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
 
@@ -43,7 +43,7 @@ downstream call sites.
 Sub-step 1 of strategic milestone 2 landed the def + `_mem` /
 `_minimal` / `_variational`.  Sub-step 2 (this file) closes the
 milestone by adding nonexpansivity here and the matching concrete
-`pgdStep_closedConvex` wrapper in `LTFP/Ch05_Optimization/GD.lean`.
+`pgdStep_closedConvex` wrapper in `NTK/Optimization/GD.lean`.
 -/
 
 namespace NTK.MathlibExt.Analysis

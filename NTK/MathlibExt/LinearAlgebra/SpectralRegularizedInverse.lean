@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Allen Hao Zhu
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
@@ -19,7 +19,7 @@ trace ((A + lam • 1)⁻¹ * A) = ∑ i, eig i / (eig i + lam)
 where `eig i = hA.1.eigenvalues i` are the eigenvalues of `A`.
 
 This is **Step 2-impl** of the B4 Node 3 implementation plan
-(`LTFP/MathlibExt/LinearAlgebra/SpectralSpike.lean`, the budget-
+(`NTK/MathlibExt/LinearAlgebra/SpectralSpike.lean`, the budget-
 assessment companion left as a `sorry`-shelved skeleton). It is the
 load-bearing identity used by the general-`Σ̂` Bach §3.7 lower bound:
 in the limit `lam → 0` the right-hand side becomes

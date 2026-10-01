@@ -1385,7 +1385,7 @@ recovered from a Dudley bound on `F` plus a factor-of-2 inflation of
 covering numbers under negation-closure), the with-abs Rademacher
 complexity of the original class is bounded by the same RHS, which then
 chains into `uniform_deviation_expectation_le_two_smul_rademacher_complexity`
-(`LTFP/Foundations/Main.lean:28`).
+(`NTK/Foundations/Main.lean:28`).
 -/
 
 /-- The negation-doubled function class: each `f i : 𝒳 → ℝ` in the
@@ -1504,7 +1504,7 @@ theorem empiricalRademacherComplexity_eq_without_abs_negDoubleFamily
 /-! ### Covering-number doubling for `negDoubleFamily`
 
 Concrete corollary of `coveringNumber_le_two_mul_of_isometric_double_cover`
-(`LTFP/Foundations/CoveringNumber.lean`, commit `1d0f9b1`) instantiated at
+(`NTK/Foundations/CoveringNumber.lean`, commit `1d0f9b1`) instantiated at
 `X = EmpiricalFunctionSpace F S`, `Y = EmpiricalFunctionSpace (negDoubleFamily F) S`,
 with the positive embedding `e₀ q = ⟨((0 : Fin 2), q.index)⟩` (coercion `F q.index`)
 and the negative embedding `e₁ q = ⟨((1 : Fin 2), q.index)⟩` (coercion `-(F q.index)`).

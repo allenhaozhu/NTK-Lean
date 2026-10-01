@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -24,7 +24,7 @@ scalar Cauchy–Schwarz inequality
 
 It is the glue lemma needed by the empirical-NTK scalar-Hoeffding
 concentration argument
-(`LTFP/MathlibExt/Probability/NTKConcentration.lean`).
+(`NTK/MathlibExt/Probability/NTKConcentration.lean`).
 Mathlib has the intermediate norms — Frobenius, elementwise sup,
 `l²` operator — but no direct connector between the `l²` operator
 norm and the elementwise sup. We supply that connector here.
@@ -160,8 +160,8 @@ The proof goes through `Matrix.toEuclideanCLM` (now over `𝕜 := ℂ`)
 and applies the Cauchy–Schwarz inequality
 (`Finset.sum_mul_sq_le_sq_mul_sq`) row-wise. This is the ℂ-analogue
 needed by the matrix-Bernstein adapters in
-`LTFP/MathlibExt/Probability/NTKMatrixSummand.lean` and
-`LTFP/MathlibExt/Probability/GradNeuronNTKMatrixSummand.lean`. -/
+`NTK/MathlibExt/Probability/NTKMatrixSummand.lean` and
+`NTK/MathlibExt/Probability/GradNeuronNTKMatrixSummand.lean`. -/
 theorem l2_opNorm_le_card_mul_of_entry_le_C
     (A : Matrix n n ℂ) {s : ℝ} (hs : 0 ≤ s)
     (h_entry : ∀ i j : n, ‖A i j‖ ≤ s) :

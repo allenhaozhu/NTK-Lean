@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 LTFP-Lean contributors. All rights reserved.
+Copyright (c) 2026 Anonymous Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LTFP-Lean contributors
+Authors: Anonymous Authors
 -/
 import NTK.MathlibExt.Probability.NTKConcentration
 import NTK.MathlibExt.Probability.FullNTKConcentration
@@ -15,10 +15,10 @@ import NTK.MathlibExt.Calculus.FDerivInnerGradient
 This file composes the two existing sub-carriers for B8 N5:
 
 * `ntk_concentration_scalar_hoeffding`
-  (`LTFP/MathlibExt/Probability/NTKConcentration.lean`) — the scalar-
+  (`NTK/MathlibExt/Probability/NTKConcentration.lean`) — the scalar-
   Hoeffding NTK operator-norm tail bound.
 * `lazy_training_linearization_from_taylor`
-  (`LTFP/MathlibExt/Analysis/LazyTrainingLinearization.lean`) — the
+  (`NTK/MathlibExt/Analysis/LazyTrainingLinearization.lean`) — the
   deterministic Taylor sub-step turning a movement bound plus Taylor
   remainder into the quadratic lazy-linearization-error bound.
 
