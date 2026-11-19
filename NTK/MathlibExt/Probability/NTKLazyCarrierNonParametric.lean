@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Anonymous Authors. All rights reserved.
+Copyright (c) 2026 Hao Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anonymous Authors
+Authors: Hao Zhu
 -/
 import NTK.MathlibExt.Probability.NTKCoercivityPreservation
 import NTK.MathlibExt.Probability.NTKBootstrapRadius
@@ -46,6 +46,21 @@ multi-week continuity argument; it can be specialized to a fully
 bootstrapped form once that argument is formalized upstream (e.g.,
 when Mathlib's ODE library acquires a `continuity-of-trajectories +
 bootstrap` lemma applicable to gradient flows on Banach spaces).
+
+## Status (superseded conditional interface)
+
+This file is the *earlier conditional interface*: the uniform
+per-neuron movement bound is an explicit hypothesis here and is **not** derived in this
+file.  It is superseded for the concrete two-layer network by
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training`
+(`Probability/NTKGradientFlowBootstrap.lean`), which *derives* the
+per-neuron movement bound (and the kernel drift) from the gradient-flow
+dynamics by a first-exit bootstrap, and by the end-to-end theorem
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform`
+(`Probability/NTKLazyTrainingWhpExists.lean`), which in addition proves
+initial coercivity w.h.p. and existence/uniqueness of the flow.  The
+theorem below is kept only as a reusable parametric interface; it is not
+on the path of the end-to-end theorem.
 
 ## Main result
 

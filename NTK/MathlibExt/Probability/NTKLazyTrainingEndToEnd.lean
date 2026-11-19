@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Anonymous Authors. All rights reserved.
+Copyright (c) 2026 Hao Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anonymous Authors
+Authors: Hao Zhu
 -/
 import NTK.MathlibExt.Probability.ResidualGronwallDecay
 import NTK.MathlibExt.MatrixAnalysis.LoewnerPerturbation
@@ -9,7 +9,7 @@ import NTK.MathlibExt.MatrixAnalysis.MapOfRealNorm
 import NTK.MathlibExt.Probability.FullNetwork
 
 /-!
-# End-to-end NTK lazy training carrier (parametric on the residual ODE)
+# Conditional NTK lazy-training carrier (parametric on drift and residual ODE)
 
 **R4 NTK Option A.2 — end-to-end lazy training closure.**
 
@@ -34,6 +34,20 @@ the full training kernel `fullTrainingKernel` returns a real matrix.
 We therefore bridge the two via the entrywise embedding
 `(·:ℝ→ℂ)` and the operator-norm-preserving lemma
 `Matrix.l2_opNorm_map_complex_ofReal`.
+
+## Status (superseded conditional carrier)
+
+`ntk_lazy_training_carrier_parametric` takes initial coercivity, the
+uniform drift bound and the residual ODE as *hypotheses*.  For the
+concrete two-layer network all three are now proved: see
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training`
+(`NTKGradientFlowBootstrap.lean`; drift/movement derived from the flow),
+`ProbabilityTheory.residualFullNet_ode_on_Icc`
+(`NTKGradientFlowResidual.lean`; residual ODE derived from the flow), and
+the end-to-end theorem
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform`
+(`NTKLazyTrainingWhpExists.lean`; coercivity w.h.p., existence and
+uniqueness).  This carrier is kept as a generic parametric interface.
 
 ## Main result
 
@@ -437,8 +451,13 @@ theorem real_le_smul_one_perturb
 /-! ### End-to-end NTK lazy training carrier -/
 
 set_option maxHeartbeats 400000 in
-/-- **End-to-end NTK lazy training carrier (parametric on the
-residual ODE).**
+/-- **Conditional NTK lazy-training carrier (parametric on the drift bound
+and the residual ODE).**
+
+*Superseded conditional interface:* coercivity, drift and the residual ODE
+are hypotheses here.  The genuine end-to-end theorem, in which they are
+proved, is `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform`
+(built on `ProbabilityTheory.fullNet_gradient_flow_lazy_training`).
 
 Given:
 

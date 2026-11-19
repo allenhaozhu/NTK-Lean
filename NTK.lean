@@ -12,6 +12,7 @@ required by the paper's headline results.
 -- Flagship NTK theorems (paper's main verified path)
 -- End-to-end: whp lazy training of the full network under gradient flow
 import NTK.MathlibExt.Probability.NTKLazyTrainingWhpExists
+import NTK.MathlibExt.Probability.NTKTanhInstance
 import NTK.MathlibExt.Probability.NTKGradientFlowExistence
 import NTK.MathlibExt.Probability.NTKLazyTrainingEndToEnd
 import NTK.MathlibExt.Probability.NTKConcentrationMatrixBernsteinTightened

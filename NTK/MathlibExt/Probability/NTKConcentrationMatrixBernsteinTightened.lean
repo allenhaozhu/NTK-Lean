@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Anonymous Authors. All rights reserved.
+Copyright (c) 2026 Hao Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anonymous Authors
+Authors: Hao Zhu
 -/
 import NTK.MathlibExt.MatrixAnalysis.MatrixBernsteinFinal
 import NTK.MathlibExt.MatrixAnalysis.HermitianSqLeNormSqOne
@@ -56,13 +56,15 @@ Bach 2024 §12).
    Apply `Matrix.bernstein_full` with this reshaped Loewner-form
    variance bound.
 
-## Numerical calibration
+## Numerical calibration (NOT certified)
 
-The tightening ratio `κ := (R² · card ι) / ‖Σ‖` depends on the input
-distribution and activation clipping.  The `#eval` block below reports
-`κ ≈ 84.08×` for the instance `(p=32, d=8, m=16)` and `κ ≈ 112.70×` for
-`(p=64, d=16, m=32)` under an iid clipped-ReLU NTK model with `M = 1`,
-per Bach 2024 §12 / Chizat-Bach 2018.
+The tightening ratio `κ := (R² · card ι) / ‖Σ‖` is *not* a Lean theorem.
+The `Float` `#eval` block at the end of this file only re-evaluates a
+closed-form expression whose input moments were computed outside Lean by
+`calibration/kappa_tanh.py` (fixed seeds; output in
+`calibration/kappa_tanh_output.txt`).  The running example is the `tanh`
+NTK with Gaussian weights and sphere-uniform inputs.  The data-conditional
+κ distribution reported in the paper is computed only by that script.
 
 ## References
 
@@ -165,8 +167,8 @@ The proxy `‖Σ‖` is Loewner-tighter than the standard scalar proxy
 `R² · card m` (which the deterministic bridge
 `Matrix.row_covariance_loewner_bound` shows sits above `‖Σ‖`).  Under
 correlated NTK instances the tightening ratio
-`κ := (R² · card m) / ‖Σ‖` can be substantial; see the `#eval` block
-below for calibrated values under an iid clipped-ReLU NTK model.
+`κ := (R² · card m) / ‖Σ‖` can be substantial; the `#eval` block
+below gives numerical (not certified) values for the iid tanh NTK model.
 
 Reference: Tropp 2015 §6.1; Bach 2024 §12. -/
 theorem ntk_matrix_bernstein_tightened
@@ -259,44 +261,70 @@ theorem ntk_matrix_bernstein_tightened
 
 end ProbabilityTheory
 
-/-! ### Numerical calibration of the tightening ratio
+/-! ### Numerical calibration of the tightening ratio (numerics only, NOT certified)
 
-The tightening ratio `κ = (R² · card m) / ‖Σ‖` for the standard proxy
-vs the row-covariance proxy on iid clipped-ReLU NTK instances.  Sphere
-coordinate moments `q_0, q_1, r_1, r_2` are the first-second-order
-moments of the sphere-coordinate integrand under the input distribution
-`Unif(S^{d-1})` and the weight distribution `w ~ N(0, I_d)` with clipped
-ReLU `M = 1` (per Bach 2024 §12 / Chizat-Bach 2018).
+Everything below is `Float` arithmetic for reproducibility of the paper's
+tables; none of it is a theorem.  The certified statement is
+`ProbabilityTheory.ntk_matrix_bernstein_tightened` above.
 
-The two instances calibrated below:
+Running example: `σ = tanh`, `w ~ N(0, I_d)`, zero bias, inputs
+`x_1, …, x_m` iid uniform on `S^{d-1}`.  The per-neuron slice
+`A := p · K_j` has entries `A_ab = σ(z_a) σ(z_b) + σ'(z_a) σ'(z_b) ⟨x_a, x_b⟩`
+with `z_a = ⟨w, x_a⟩` (this is `neuronNTK + gradNeuronNTK`); `A` is PSD with
+`‖A‖ ≤ 2m`, so the `p`-free range is `R_A = 2m` and the standard variance
+proxy is `R_A² = 4m²`.
 
-- `(p=32, d=8, m=16)`  →  `‖Σ‖ = 0.3806`, `V_std = 32`, `κ ≈ 84.08×`
-- `(p=64, d=16, m=32)` →  `‖Σ‖ = 0.5679`, `V_std = 64`, `κ ≈ 112.70×`
+*Population* model (inputs also averaged).  By exchangeability
+`E[A²] = (δ - o) I + o J` with `δ = q_0 + (m-1) q_1`, `o = 2 r_1 + (m-2) r_2`,
+`q_0 = E[A_aa²]`, `q_1 = E[A_ac²]`, `r_1 = E[A_aa A_ab]`, `r_2 = E[A_ac A_cb]`
+(distinct `a, b, c`).  For odd `σ` and sign-symmetric inputs `r_1 = r_2 = 0`
+(flip `x_b ↦ -x_b`), so `‖E[A²]‖ = δ`.  The moments `q_0, q_1` below come
+from deterministic quadrature in `calibration/kappa_tanh.py`.
 
-Row-covariance is Loewner-tighter in general (see
-`Matrix.row_covariance_loewner_bound`); the specific ratio here reflects
-the strong angular concentration of the NTK gram kernel under sphere
-inputs and the additional variance reduction from clipping. -/
+The population κ is optimistic: the concentration step is over neurons
+with the data fixed, and the paper therefore reports the data-conditional
+`Σ(X) = E_w[A² | X]` (computed only in `calibration/kappa_tanh.py`), which
+gives smaller κ.
 
-/-- Top eigenvalue of `E[A²]` in the sphere-coordinate exchangeability
-model.  `A_ab = s(z_a) s(z_b) + ι(z_a) ι(z_b) ⟨x_a, x_b⟩`; by
-exchangeability `E[A²] = (δ - o) I + o J` with `δ = q_0 + (m-1) q_1` and
-`o = 2 r_1 + (m-2) r_2`.  The largest eigenvalue is `δ + (m-1) o`. -/
+Legacy note: earlier versions of this block evaluated clipped-ReLU moments
+(κ ≈ 84.08 / 112.70); clipped-ReLU is no longer used and those values were
+removed. -/
+
+/-- Top eigenvalue of `E[A²]` in the exchangeability model
+`E[A²] = (δ - o) I + o J`, `δ = q_0 + (m-1) q_1`, `o = 2 r_1 + (m-2) r_2`,
+assuming `o ≥ 0` (the top eigenvector is then the all-ones vector). -/
 def lamEA2 (m q0 q1 r1 r2 : Float) : Float :=
   let δ := q0 + (m - 1.0) * q1
   let o := 2.0 * r1 + (m - 2.0) * r2
   δ + (m - 1.0) * o
 
-/-- Standard-vs-tightened variance ratio: `κ = V_standard / ‖Σ‖`.
-Uses `V_standard = 4 m² / p · p = 4 m²` inside `p` scaling; the
-denominator `lam` is the row-covariance top eigenvalue scaled by `p`. -/
+/-- Standard-vs-tightened variance ratio `κ = R_A² / ‖E[A²]‖ = 4 m² / lam`
+(the width `p` cancels in the `p`-free normalisation). -/
 def kappa (m lam : Float) : Float :=
   4.0 * m * m / lam
 
--- Instance 1: p=32, d=8, m=16 → expected 84.0843
-#eval kappa 16.0 (lamEA2 16.0 0.7548993832278547
-  0.08895395440845057 0.1307942084265235 0.02935816751043612)
+/-- Width certificate from the two-sided matrix Bernstein tail for
+`K = (1/p) ∑_j A_j` with range `R_A = 2m` and variance proxy `v`, using the
+constant of the Lean statement (`bernstein_full` bounds the one-sided tail
+by `2m · exp(…)`; the two-sided tail via `±X` and a union bound is `4m · exp(…)`):
+`p* = log (4m/δ) · (2 v + 2 R_A t / 3) / t²`. -/
+def bernsteinWidthFloat (m v t δ : Float) : Float :=
+  Float.log (4.0 * m / δ) * (2.0 * v + 2.0 * (2.0 * m) * t / 3.0) / (t * t)
 
--- Instance 2: p=64, d=16, m=32 → expected 112.6958
-#eval kappa 32.0 (lamEA2 32.0 0.7548993832278547
-  0.07703769078003217 0.12582569830865648 0.02731329210258285)
+/-- tanh moments `q_0 = E[(σ² + σ'²)²]` (independent of `d`) and
+`q_1(d) = E[(σ(z)σ(z') + σ'(z)σ'(z') g)²]` from `calibration/kappa_tanh.py`. -/
+def tanhQ0 : Float := 0.744602390236
+def tanhQ1d8 : Float := 0.204738148689
+def tanhQ1d16 : Float := 0.178659802448
+
+-- Population κ, (d, m) = (8, 16): expected 268.3667
+#eval kappa 16.0 (lamEA2 16.0 tanhQ0 tanhQ1d8 0.0 0.0)
+
+-- Population κ, (d, m) = (16, 32): expected 651.9120
+#eval kappa 32.0 (lamEA2 32.0 tanhQ0 tanhQ1d16 0.0 0.0)
+
+-- Width certificate at t = 0.3, δ = 0.01, (d, m) = (16, 32):
+-- standard proxy v = 4 m² = 4096: expected ≈ 862160
+#eval bernsteinWidthFloat 32.0 4096.0 0.3 0.01
+-- population row-covariance proxy: expected ≈ 2665
+#eval bernsteinWidthFloat 32.0 (lamEA2 32.0 tanhQ0 tanhQ1d16 0.0 0.0) 0.3 0.01

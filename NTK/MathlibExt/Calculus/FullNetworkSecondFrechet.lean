@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Anonymous Authors. All rights reserved.
+Copyright (c) 2026 Hao Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anonymous Authors
+Authors: Hao Zhu
 -/
 import NTK.MathlibExt.Calculus.FullNetworkHessianClosedForm
 import NTK.MathlibExt.Probability.ChizatBachAnalyticalL2
@@ -17,10 +17,22 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Operator.Bilinear
 
 /-!
-# Unconditional closed-form second Fréchet derivative for `fullNet`
+# Closed-form second Fréchet derivative for `fullNet`
 
-**KDD 2027 R4 NTK — Phase L3-final (closes analytical Chizat-Bach
-`O(1/√p)` unconditionally on `ParamL2`).**
+**Scope note.** "Unconditional" in the names below refers *only* to the
+Hessian bound being proved here (no Hessian hypothesis is assumed).  The
+Chizat–Bach linearisation theorems at the end of this file remain
+**conditional** results about an *abstract* `L²` flow: the trajectory
+`θ_L2`, the field `G`, and the residual-norm function `r_norm` are
+arbitrary, and the residual decay `hr_decay`, the gradient bound
+`hG_bound` and the output-weight bound `hA_seg` along the segment are
+hypotheses.  They are not derived from, nor composed with, the end-to-end
+gradient-flow theorem `fullNet_gradient_flow_lazy_training_whp_exists_uniform`.
+The headline form `chizat_bach_analytical_softplus_L2_unconditional` uses one
+constant `Kmax` both as decay rate and as gradient bound, which for an NTK
+flow requires `λ_max(K) / λ_min(K) ≲ 2`; the variant
+`chizat_bach_analytical_L2_general` keeps the decay rate `ρ` and the
+gradient bound `Kmax` separate and is the one to use in general.
 
 Discharges the per-tangent-vector three-term `hHessBilinearApply`
 hypothesis of `fullNetL2_hessian_L2_bound_unconditional` (L3-substrate)
@@ -44,10 +56,13 @@ We route through:
 
 * `fullNet_iteratedFDeriv_two_apply_closed_form` — closed-form value.
 * `fullNet_iteratedFDeriv_two_apply_bound` — absolute-value bound.
-* `fullNetL2_hessian_L2_bound_final` — fully unconditional L² Hessian
-  operator-norm bound.
-* `chizat_bach_analytical_softplus_L2_unconditional` — fully
-  unconditional headline analytical Chizat-Bach `O(1/√p)` on `ParamL2`.
+* `fullNetL2_hessian_L2_bound_final` — L² Hessian operator-norm bound
+  with no Hessian hypothesis.
+* `chizat_bach_analytical_L2_general` — conditional Chizat-Bach
+  `O(1/√p)` linearisation bound on `ParamL2` with separate decay rate `ρ`
+  and gradient bound `Kmax`.
+* `chizat_bach_analytical_softplus_L2_unconditional` — the special case
+  `ρ = Kmax` (still conditional on the flow hypotheses; see scope note).
 
 ## References
 
@@ -781,14 +796,20 @@ open BigOperators Real Set ProbabilityTheory
 
 variable {d m : ℕ}
 
-/-- **Fully unconditional analytical Chizat-Bach `O(1/√p)` linearization
-theorem on `ParamL2` for any `ContDiff ℝ 2` activation.**
+/-- **Chizat-Bach `O(1/√p)` linearisation bound on `ParamL2`, case `ρ = Kmax`
+(conditional).**
 
-Composes `fullNetL2_hessian_L2_bound_final` (this file) with
-`chizat_bach_analytical_softplus_L2` (L5) by discharging `hHess_seg`
-pointwise via the closed-form Hessian bound at every `z` on the
-segment. The uniform `hA_seg` output-weight bound along the segment is
-the only remaining modeling hypothesis. -/
+For any `ContDiff ℝ 2` activation (e.g. tanh, softplus; the name is
+historical).  Composes `fullNetL2_hessian_L2_bound_final` (this file) with
+`chizat_bach_analytical_softplus_L2` by discharging the segment Hessian
+hypothesis via the closed-form Hessian bound.  "Unconditional" refers only
+to that Hessian step.  The statement is about an abstract `L²` flow
+`θ_L2' = -G`: the residual decay `hr_decay` (at rate `Kmax`), the gradient
+bound `hG_bound` (with the same `Kmax`) and the output-weight bound
+`hA_seg` are hypotheses, not derived.  Using one constant for both rate and
+gradient bound needs `λ_max(K)/λ_min(K) ≲ 2` for an NTK flow; see
+`chizat_bach_analytical_L2_general` for the version with separate `ρ`,
+`Kmax`. -/
 theorem chizat_bach_analytical_softplus_L2_unconditional
     (σ : ℝ → ℝ)
     (hσ_contDiff : ContDiff ℝ 2 σ)
@@ -841,9 +862,75 @@ theorem chizat_bach_analytical_softplus_L2_unconditional
     hθ_start hθ_diff G hθ_ODE hKmax_pos r_norm r0_norm hr0_nn hr_decay
     hG_bound hT hL₀_nn x hHess_seg
 
+/-- **Chizat-Bach `O(1/√p)` linearisation bound on `ParamL2`, general form
+(conditional).**
+
+Same as `chizat_bach_analytical_softplus_L2_unconditional` but with the
+residual decay rate `ρ` and the gradient bound `Kmax` kept separate:
+if `‖r(t)‖ ≤ r₀ e^{-ρ t/2}`, `‖G(t)‖ ≤ √Kmax ‖r(t)‖`, and the output
+weights stay bounded by `A` on the segment `[θ₀, θ(T)]`, then the
+linearisation error at `x` is at most
+`(L₀ / (2 √m)) · (2 √Kmax r₀ / ρ)²` with
+`L₀ = C_σ'' A C_x² + 2 C_σ' C_x`.  These flow hypotheses are *not* derived
+here (abstract `L²` flow); they are not composed with the end-to-end
+theorem. -/
+theorem chizat_bach_analytical_L2_general
+    (σ : ℝ → ℝ)
+    (hσ_contDiff : ContDiff ℝ 2 σ)
+    {C_σ_prime C_σ_dprime : ℝ} (hCp : 0 ≤ C_σ_prime) (hCpp : 0 ≤ C_σ_dprime)
+    (hσ' : ∀ z, |deriv σ z| ≤ C_σ_prime)
+    (hσ'' : ∀ z, |iteratedDeriv 2 σ z| ≤ C_σ_dprime)
+    (b : Fin m → ℝ)
+    (θ_L2 : ℝ → ParamL2 d m)
+    (θ₀_L2 : ParamL2 d m) (hθ_start : θ_L2 0 = θ₀_L2)
+    (hθ_diff : Differentiable ℝ θ_L2)
+    (G : ℝ → ParamL2 d m)
+    (hθ_ODE : ∀ t, deriv θ_L2 t = -G t)
+    (Kmax : ℝ) (hKmax : 0 ≤ Kmax)
+    {ρ : ℝ} (hρ : 0 < ρ)
+    (r_norm : ℝ → ℝ)
+    (r0_norm : ℝ) (hr0_nn : 0 ≤ r0_norm)
+    (hr_decay : ∀ t, r_norm t ≤ r0_norm * Real.exp (-(ρ * t / 2)))
+    (hG_bound : ∀ t, ‖G t‖ ≤ Real.sqrt Kmax * r_norm t)
+    {T : ℝ} (hT : 0 ≤ T)
+    (x : EuclideanSpace ℝ (Fin d))
+    {C_input : ℝ} (hC_input : ‖x‖ ≤ C_input)
+    {A : ℝ} (hA_nn : 0 ≤ A)
+    [NeZero m]
+    (hA_seg : ∀ z ∈ segment ℝ θ₀_L2 (θ_L2 T),
+        ∀ j, |(ParamL2.toParam z).1 j| ≤ A) :
+    |fullNetL2 σ b (θ_L2 T) x - fullNetL2 σ b θ₀_L2 x
+        - fderiv ℝ (fun θ' : ParamL2 d m => fullNetL2 σ b θ' x) θ₀_L2
+            (θ_L2 T - θ₀_L2)|
+      ≤ ((C_σ_dprime * A * C_input ^ 2 + 2 * C_σ_prime * C_input) /
+            (2 * Real.sqrt (m : ℝ)))
+          * (2 * Real.sqrt Kmax * r0_norm / ρ) ^ 2 := by
+  have hC_input_nn : 0 ≤ C_input := le_trans (norm_nonneg _) hC_input
+  have hL₀_nn : 0 ≤ C_σ_dprime * A * C_input ^ 2 + 2 * C_σ_prime * C_input := by
+    have h1 : 0 ≤ C_σ_dprime * A * C_input ^ 2 :=
+      mul_nonneg (mul_nonneg hCpp hA_nn) (sq_nonneg _)
+    have h2 : 0 ≤ 2 * C_σ_prime * C_input :=
+      mul_nonneg (mul_nonneg (by norm_num) hCp) hC_input_nn
+    linarith
+  have hHess_seg : ∀ z ∈ segment ℝ θ₀_L2 (θ_L2 T),
+      ‖iteratedFDeriv ℝ 2 (fun θ' : ParamL2 d m => fullNetL2 σ b θ' x) z‖
+        ≤ (C_σ_dprime * A * C_input ^ 2 + 2 * C_σ_prime * C_input) /
+            Real.sqrt (m : ℝ) := by
+    intro z hz
+    exact fullNetL2_hessian_L2_bound_final σ hσ_contDiff hCp hCpp hσ' hσ''
+      b z x hC_input (hA_seg z hz) hA_nn
+  have h_move : ‖θ_L2 T - θ₀_L2‖ ≤ 2 * Real.sqrt Kmax * r0_norm / ρ := by
+    rw [← hθ_start]
+    exact chizat_bach_energy_movement_L2_bounded_general θ_L2 hθ_diff G hθ_ODE
+      Kmax hKmax r_norm r0_norm hr0_nn hρ hr_decay hG_bound hT
+  have hR_nn : 0 ≤ 2 * Real.sqrt Kmax * r0_norm / ρ := by positivity
+  exact chizat_bach_analytical_L2_of_radius σ hσ_contDiff b θ₀_L2 (θ_L2 T) x
+    hL₀_nn hR_nn h_move hHess_seg
+
 end NTK.MathlibExt.Probability
 
 #print axioms ProbabilityTheory.fullNet_iteratedFDeriv_two_apply_closed_form
 #print axioms ProbabilityTheory.fullNet_iteratedFDeriv_two_apply_bound
 #print axioms ProbabilityTheory.fullNetL2_hessian_L2_bound_final
 #print axioms NTK.MathlibExt.Probability.chizat_bach_analytical_softplus_L2_unconditional
+#print axioms NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general

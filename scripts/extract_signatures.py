@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Auto-extract the statements of the flagship Lean declarations from source.
+
+Usage:
+  python3 scripts/extract_signatures.py                 # Markdown to stdout
+  python3 scripts/extract_signatures.py --latex-dir DIR  # one LaTeX file per declaration (environment `leanlisting`, a verbatim env defined by the paper)
+  python3 scripts/extract_signatures.py --check         # exit 1 if a name is missing
+  python3 scripts/extract_signatures.py --diff DIR      # exit 1 if DIR (e.g. ../arxiv/lean) differs from source
+
+For each (file, fully-qualified name) in FLAGSHIP the script locates the
+declaration, verifies that the enclosing `namespace` matches the qualified
+name, and copies the statement verbatim up to (excluding) the `:= by` / `:=`
+that starts the proof.  `def`s are copied with their (short) bodies.
+Nothing is paraphrased, so paper listings cannot drift from the code.
+"""
+import re, sys, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+P = "NTK/MathlibExt/Probability/"
+FLAGSHIP = [
+    # (file, qualified name, short claim) -- claim text is used only in the table
+    (P + "NTKLazyTrainingWhpExists.lean", "ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform",
+     "End-to-end (main theorem): w.p. >= 1-delta, for every T the GF exists, is unique, and ||r(t)||^2 <= ||y||^2 exp(-lam0 t/2)"),
+    (P + "NTKTanhInstance.lean", "ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_tanh",
+     "End-to-end theorem instantiated at sigma = tanh (activation hypotheses discharged)"),
+    (P + "NTKTanhInstance.lean", "NTK.Tanh.hasDerivAt_tanh", "tanh' = 1 - tanh^2"),
+    (P + "NTKTanhInstance.lean", "NTK.Tanh.lipschitzWith_deriv_tanh", "deriv tanh is 1-Lipschitz"),
+    (P + "NTKTanhInstance.lean", "NTK.Tanh.abs_iteratedDeriv_two_tanh_le_one", "|tanh''| <= 1 (for the L2 results)"),
+    (P + "NTKLazyTrainingWhpExists.lean", "ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists",
+     "Same, fixed horizon T"),
+    (P + "NTKLazyTrainingWhpExists.lean", "ProbabilityTheory.measurableSet_setOf_antisymInit_coercive",
+     "The good event is measurable"),
+    (P + "NTKGradientFlowBootstrap.lean", "ProbabilityTheory.fullNet_gradient_flow_lazy_training",
+     "Deterministic lazy training along any GF trajectory: decay + per-neuron movement (bootstrap, drift derived)"),
+    (P + "NTKGradientFlowExistence.lean", "ProbabilityTheory.exists_fullNet_gradient_flow",
+     "Existence of the GF on [0,T]"),
+    (P + "NTKGradientFlowExistence.lean", "ProbabilityTheory.fullNet_gradient_flow_unique",
+     "Uniqueness of the GF on [0,T]"),
+    (P + "NTKInitCoercivityWhp.lean", "ProbabilityTheory.fullTrainingKernel_antisymInit_coercive_whp",
+     "Initial coercivity w.h.p. under paired init (matrix Bernstein)"),
+    (P + "NTKGradientFlowResidual.lean", "ProbabilityTheory.fderiv_sqLossFullNet_apply",
+     "Flow field is the negative gradient of the squared loss"),
+    (P + "NTKGradientFlowResidual.lean", "ProbabilityTheory.residualFullNet_ode_on_Icc",
+     "Residual ODE r' = -K(theta(t)) r along the flow"),
+    (P + "NTKAntisymmetricInit.lean", "ProbabilityTheory.residualFullNet_antisymInit",
+     "Paired init gives r(0) = -y"),
+    (P + "NTKBernsteinRegularity.lean", "ProbabilityTheory.empiricalFullNTK_matrix_bernstein_real_of_continuous",
+     "Bernstein side conditions (measurability, integrability) discharged"),
+    ("NTK/MathlibExt/MatrixAnalysis/LiebTroppConcave.lean", "Matrix.lieb_tropp_concave",
+     "Lieb's concavity theorem (trace-exp form, Tropp's proof)"),
+    ("NTK/MathlibExt/MatrixAnalysis/MatrixBernsteinFinal.lean", "Matrix.bernstein_full",
+     "Matrix Bernstein inequality"),
+    ("NTK/MathlibExt/MatrixAnalysis/RowCovarianceLoewner.lean", "Matrix.row_covariance_loewner_bound",
+     "Row-covariance Loewner bridge"),
+    (P + "NTKConcentrationMatrixBernsteinTightened.lean", "ProbabilityTheory.ntk_matrix_bernstein_tightened",
+     "Row-covariance tightened Bernstein (generic)"),
+    ("NTK/MathlibExt/Calculus/FullNetworkSecondFrechet.lean",
+     "NTK.MathlibExt.Probability.chizat_bach_analytical_softplus_L2_unconditional",
+     "L2 linearisation bound, special case rho = Kmax (conditional; name is historical)"),
+    ("NTK/MathlibExt/Calculus/FullNetworkSecondFrechet.lean",
+     "NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general",
+     "L2 linearisation O(1/sqrt p) bound, separate rho and Kmax (conditional on flow hypotheses)"),
+    ("NTK/MathlibExt/Probability/ChizatBachEnergyMovementL2.lean",
+     "NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded_general",
+     "Width-independent L2 movement bound (conditional on flow hypotheses)"),
+    (P + "NTKLazyTrainingEndToEnd.lean", "NTK.ntk_lazy_training_carrier_parametric",
+     "Earlier conditional carrier (assumes coercivity, drift, residual ODE); superseded"),
+    (P + "FullNTKLazyCarrier.lean", "ProbabilityTheory.fullNetwork_lazy_kernel_drift_parametric",
+     "Earlier conditional drift interface (movement hmove assumed); superseded"),
+]
+DEFS = [
+    (P + "NTKInitCoercivityWhp.lean", "ProbabilityTheory.ntkBernsteinWidth"),
+    (P + "NTKGradientFlowBootstrap.lean", "ProbabilityTheory.gfMovementBound"),
+    (P + "NTKGradientFlowBootstrap.lean", "ProbabilityTheory.gfDriftConst"),
+]
+
+DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?(?:noncomputable\s+)?(theorem|lemma|def)\s+(\S+)")
+
+def namespace_at(lines, idx):
+    stack = []
+    for ln in lines[:idx]:
+        m = re.match(r"^namespace\s+(\S+)", ln)
+        if m:
+            stack.extend(m.group(1).split("."))
+            continue
+        m = re.match(r"^end\s+(\S+)\s*$", ln)
+        if m:
+            parts = m.group(1).split(".")
+            if stack[-len(parts):] == parts:
+                del stack[-len(parts):]
+    return ".".join(stack)
+
+def extract(path, qname):
+    lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+    short = qname.split(".")[-1]
+    for i, ln in enumerate(lines):
+        m = DECL.match(ln)
+        if not m:
+            continue
+        name = m.group(2)
+        ns = namespace_at(lines, i)
+        full = name if name.startswith(ns + ".") or not ns else f"{ns}.{name}"
+        if full != qname and not (name == qname):
+            continue
+        kind = m.group(1)
+        out = []
+        for j in range(i, len(lines)):
+            cur = lines[j]
+            if kind == "def":
+                if cur.strip() == "" and j > i:
+                    break
+                out.append(cur)
+                continue
+            k = cur.find(":= by")
+            if k < 0 and cur.rstrip().endswith(":="):
+                k = cur.rfind(":=")
+            if k >= 0:
+                head = cur[:k].rstrip()
+                if head.strip():
+                    out.append(head)
+                break
+            out.append(cur)
+        return "\n".join(out), i + 1
+    raise KeyError(f"{qname} not found in {path}")
+
+def main(argv):
+    rows, missing = [], []
+    for path, q, claim in FLAGSHIP:
+        try:
+            sig, line = extract(path, q); rows.append((path, q, claim, sig, line))
+        except KeyError as e:
+            missing.append(str(e))
+    defs = []
+    for path, q in DEFS:
+        try:
+            sig, line = extract(path, q); defs.append((path, q, sig, line))
+        except KeyError as e:
+            missing.append(str(e))
+    if missing:
+        print("MISSING:\n" + "\n".join(missing), file=sys.stderr)
+        return 1
+    if "--check" in argv:
+        print(f"OK: {len(rows)} flagship theorems and {len(defs)} definitions located.")
+        return 0
+    if "--diff" in argv:
+        import tempfile, filecmp
+        target = pathlib.Path(argv[argv.index("--diff") + 1])
+        with tempfile.TemporaryDirectory() as tmp:
+            rc = main(["--latex-dir", tmp, "--quiet"])
+            if rc:
+                return rc
+            gen = {f.name for f in pathlib.Path(tmp).glob("*.tex")}
+            have = {f.name for f in target.glob("*.tex")} if target.is_dir() else set()
+            bad = sorted(gen ^ have)
+            bad += sorted(n for n in gen & have
+                          if not filecmp.cmp(pathlib.Path(tmp) / n, target / n, shallow=False))
+        if bad:
+            print(f"DIFF: {len(bad)} listing file(s) in {target} differ from source: {', '.join(bad)}")
+            return 1
+        print(f"OK: {len(gen)} listing files in {target} match the source.")
+        return 0
+    if "--latex-dir" in argv:
+        outd = pathlib.Path(argv[argv.index("--latex-dir") + 1]); outd.mkdir(parents=True, exist_ok=True)
+        chars = set()
+        index = ["% AUTO-GENERATED by ntk-lean-standalone/scripts/extract_signatures.py -- do not edit.",
+                 "% One file per declaration: <fully.qualified.name with dots replaced by ->.tex"]
+        for path, q, claim, sig, line in rows + [(p_, q_, "", s_, l_) for p_, q_, s_, l_ in defs]:
+            fn = q.replace(".", "-") + ".tex"
+            chars |= {c for c in sig if ord(c) > 127}
+            body = ("% AUTO-GENERATED from " + path + ":" + str(line) + " -- do not edit.\n"
+                    "\\begin{leanlisting}\n" + sig + "\n\\end{leanlisting}\n")
+            (outd / fn).write_text(body, encoding="utf-8")
+            index.append(f"% {fn}: {q}  ({path}:{line})")
+        (outd / "INDEX.tex").write_text("\n".join(index) + "\n", encoding="utf-8")
+        if "--quiet" not in argv:
+            print(f"wrote {len(rows) + len(defs)} listings to {outd}; non-ASCII chars: {''.join(sorted(chars))}")
+        return 0
+    print("| Claim | File:line | Theorem |\n|---|---|---|")
+    for path, q, claim, sig, line in rows:
+        print(f"| {claim} | `{path}:{line}` | `{q}` |")
+    print()
+    for path, q, claim, sig, line in rows:
+        print(f"### `{q}`\n\n`{path}:{line}`\n\n```lean\n{sig}\n```\n")
+    for path, q, sig, line in defs:
+        print(f"### `{q}` (definition)\n\n`{path}:{line}`\n\n```lean\n{sig}\n```\n")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

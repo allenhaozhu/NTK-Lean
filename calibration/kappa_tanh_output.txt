@@ -1,0 +1,41 @@
+=== tanh NTK row-covariance calibration (NUMERICAL, not certified) ===
+width certificate: t=0.3, delta=0.01, R_A=2m, v_std=4m^2
+
+[pop] d=8: q0=0.744602390236 q1=0.204738148689  MC r1=2.50e-05(+-2.7e-04) r2=1.54e-04(+-1.7e-04)
+[pop] d=16: q0=0.744602390236 q1=0.178659802448  MC r1=-5.06e-05(+-2.5e-04) r2=-5.39e-05(+-1.5e-04)
+
+[pop] (d,m)=(8,16): ||E A^2||=3.8157 kappa=268.3667 p*_std=200,054 p*_tight=1,366 ratio=146.4
+[pop] (d,m)=(16,32): ||E A^2||=6.2831 kappa=651.9120 p*_std=862,160 p*_tight=2,665 ratio=323.5
+
+[sweep] population kappa(m,d) = 4m^2/(q0+(m-1)q1)
+   m=   8: d=8 ->   117.6   d=16 ->   128.3
+   m=  16: d=8 ->   268.4   d=16 ->   299.0
+   m=  32: d=8 ->   577.6   d=16 ->   651.9
+   m=  64: d=8 ->  1200.9   d=16 ->  1365.3
+   m= 128: d=8 ->  2450.3   d=16 ->  2796.6
+
+[cond] (d,m)=(8,16), 10 draws of X (seed 1):
+   ||Sigma(X)|| = ||E_w[A^2|X]||: min=16.052 median=19.656 max=25.617
+   kappa(X)          : min=40.0 median=52.1 max=63.8
+   kappa(X) centred  : min=126.8 median=141.1 max=155.9
+   p*_std/p*_tight(X): min=35.6 median=45.0 max=53.4
+   p*_tight(X)       : min=3,749 median=4,451 max=5,612   (p*_std=200,054, log(4m/delta)=8.7641)
+   lambda_0(X)       : min=0.048 median=0.058 max=0.066
+   at t=lambda_0(X)/2: p*_std in [16,527,695, 30,726,526], p*_tight in [276,490, 718,458], ratio min=39.5 median=51.3 max=62.5
+
+[cond] (d,m)=(16,32), 10 draws of X (seed 2):
+   ||Sigma(X)|| = ||E_w[A^2|X]||: min=27.489 median=33.562 max=37.050
+   kappa(X)          : min=110.6 median=122.1 max=149.0
+   kappa(X) centred  : min=201.4 median=213.8 max=242.7
+   p*_std/p*_tight(X): min=94.4 median=102.7 max=121.1
+   p*_tight(X)       : min=7,122 median=8,398 max=9,131   (p*_std=862,160, log(4m/delta)=9.4572)
+   lambda_0(X)       : min=0.054 median=0.082 max=0.086
+   at t=lambda_0(X)/2: p*_std in [42,286,168, 105,243,414], p*_tight in [293,150, 966,696], ratio min=108.9 median=118.9 max=144.2
+
+[mc-check] (d,m)=(8,16), first draw: kappa = 49.819, 49.794, 49.859, 49.829 (n_w = 4e5, 4e5, 1.6e6, 1.6e6); max relative spread = 0.13%
+
+[ablation] (p,d,m)=(32,8,16): R=1.0 sigma2_std=32.0 ||Sigma||=0.1192
+   t= 1: P_std=9.847e-01 P_tight=3.313e-01 ratio=2.97
+   t= 3: P_std=8.725e-01 P_tight=1.794e-02 ratio=48.6
+   t= 5: P_std=6.898e-01 P_tight=9.126e-04 ratio=756
+   t=10: P_std=2.429e-01 P_tight=5.135e-07 ratio=4.73e+05

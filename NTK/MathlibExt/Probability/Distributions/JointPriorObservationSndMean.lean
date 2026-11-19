@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Anonymous Authors. All rights reserved.
+Copyright (c) 2026 Hao Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anonymous Authors
+Authors: Hao Zhu
 -/
 import NTK.MathlibExt.Probability.Distributions.JointPriorObservationSnd
 import NTK.MathlibExt.Probability.Distributions.GaussianObservationKernelMean

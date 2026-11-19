@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Anonymous Authors. All rights reserved.
+Copyright (c) 2026 Hao Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anonymous Authors
+Authors: Hao Zhu
 -/
 import NTK.MathlibExt.Probability.FullKernelPerturbation
 import NTK.MathlibExt.Probability.FullNTKConcentration
@@ -29,10 +29,13 @@ carrier. It composes the previously discharged pieces:
   `FullKernelPerturbation.lean`): the operator-norm Lipschitz drift
   bound on the training kernel under bounded per-neuron motion.
 
-The "genuine bootstrap" E3e_full — the residual-dynamics + coercivity
-feedback that derives the gradient bound `K = O(1 / √m)` from
-network-width scaling — lives upstream of this file and is taken as
-a *hypothesis* here. Concretely, this file assumes:
+The "genuine bootstrap" — the residual-dynamics + coercivity feedback
+that derives the movement bound from network-width scaling — is *not*
+used by this file: here it is taken as a *hypothesis* (`hmove`).  That
+bootstrap is now proved separately, for the concrete network, in
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training`
+(`NTKGradientFlowBootstrap.lean`), which supersedes this interface (see
+"Status" below). Concretely, this file assumes:
 
 * a gradient-flow trajectory `θ : (Π j, Ω) → ℝ → Param d m`,
 * a good event `Good : (Π j, Ω) → Prop`,
@@ -54,11 +57,27 @@ depends only on the activation and data envelopes
 
 This is a *parametric* statement: the trajectory `θ` is taken as a
 parameter, not constructed via ODE solution, and the gradient bound
-that produces the `A / √m` movement radius is supplied via `hmove`.
+that produces the `A / √m` movement radius is supplied via `hmove`
+(derived for the concrete network in `fullNet_gradient_flow_lazy_training`).
 This makes the carrier composable: any concrete instantiation that
 verifies `hmove` (whether from a coercivity bootstrap, a direct
 gradient bound, or a randomized initialization argument) feeds into
 the same downstream consequence — kernel-trajectory regularity.
+
+## Status (superseded conditional interface)
+
+This file is the *earlier conditional interface*: the movement bound
+`hmove` is an explicit hypothesis here and is **not** derived in this
+file.  It is superseded for the concrete two-layer network by
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training`
+(`Probability/NTKGradientFlowBootstrap.lean`), which *derives* the
+per-neuron movement bound (and the kernel drift) from the gradient-flow
+dynamics by a first-exit bootstrap, and by the end-to-end theorem
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform`
+(`Probability/NTKLazyTrainingWhpExists.lean`), which in addition proves
+initial coercivity w.h.p. and existence/uniqueness of the flow.  The
+theorem below is kept only as a reusable parametric interface; it is not
+on the path of the end-to-end theorem.
 
 ## Main result
 
@@ -109,8 +128,11 @@ training kernel between time `0` and time `T` is bounded by
 which is `O(1 / √m)` whenever the Lipschitz envelope `n · C · A`
 is `O(1)` — the standard lazy-training regime.
 
-This is the *parametric* drift theorem: the gradient bound that
-gives `hmove` is supplied as a hypothesis, not derived. The
+This is the *parametric* drift theorem: in this statement the movement
+bound `hmove` is a hypothesis, not derived here.  For the concrete
+two-layer network it is derived from the dynamics in
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training`
+(`NTKGradientFlowBootstrap.lean`), which supersedes this interface. The
 parametric framing keeps the carrier composable with multiple
 upstream sources of the movement bound (coercivity bootstrap,
 direct gradient control, or randomized init). -/

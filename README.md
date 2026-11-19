@@ -1,108 +1,195 @@
-# NTK-Lean: A Verified Neural-Tangent-Kernel Substrate in Lean 4
+# NTK-Lean: Verifying and Strengthening Neural Tangent Kernel Theory in Lean 4
 
-Companion artifact for an **anonymous KDD 2027 submission**
-*Compositional Lazy-Training Substrate for Verified Neural Tangent Kernels*.
-Authors are withheld per the double-blind review policy.
+> **Accepted to KDD 2027** (ACM SIGKDD Conference on Knowledge Discovery and
+> Data Mining, Research Track).
+>
+> Paper: *Verifying and Strengthening Neural Tangent Kernel Theory*.
+> Hao Zhu (CSIRO Technology). arXiv: **TODO (link to be added)**.
+> Code: <https://github.com/allenhaozhu/NTK-Lean>
 
-This repository is a **standalone Lean 4 library** whose only external
-dependency is [Mathlib](https://github.com/leanprover-community/mathlib4).
-Notation follows the paper: `m` training inputs, hidden width `p`
-(in Lean the width is `k + k`, i.e. `p = 2k` paired neurons, and the
-number of inputs is `n`).
+This repository is the Lean 4 artifact of the paper. It is a standalone
+library whose only external dependency is
+[Mathlib](https://github.com/leanprover-community/mathlib4).
+
+Notation follows the paper: `m` training inputs, hidden width `p`. In Lean
+the number of inputs is `n` and the width is `k + k`, i.e. `p = 2k` paired
+neurons.
+
+## Overview
+
+The paper machine-checks the finite-width neural-tangent-kernel (NTK)
+lazy-training argument for a two-layer network and reports what the
+formalisation exposed:
+
+1. **End-to-end convergence theorem (Lean).** For a two-layer network with
+   `1/√p` scaling, squared loss, frozen biases and the paired `±1`
+   initialisation, gradient flow exists, is unique and drives the training
+   residual to zero exponentially fast with probability at least `1 − δ`,
+   assuming only the data non-degeneracy condition `λ₀ > 0` and explicit
+   width conditions. Initial coercivity (matrix Bernstein), kernel drift,
+   the movement bootstrap, the residual ODE and existence/uniqueness of the
+   flow are proved, not assumed. The theorem is instantiated in Lean for
+   `σ = tanh`.
+2. **Row-covariance variance proxy (Lean inequality; numerical
+   calibration).** The matrix Bernstein carrier is parametric in the
+   variance proxy. Replacing the standard proxy `R²p` by the row covariance
+   `‖Σⱼ E Xⱼ²‖` is classical (Tropp 2015, §6.1) and is not claimed as new
+   mathematics; the Lean development makes the proxy an explicit argument,
+   which exposed a 36–121× slack (medians 45× at `(m, d) = (16, 8)` and
+   103× at `(32, 16)`) in the concentration-step width certificate on the
+   paper's numerical instances.
+   The ratios are **numerics**, not Lean theorems.
+3. **Parameter-norm observation (paper calculation, not Lean).** The
+   Hessian of the network has operator norm `Θ(√p)` on the sup-norm ball,
+   so the sup-norm Taylor *proof route* cannot give the `O(1/√p)`
+   linearisation rate; an `L²` parameter geometry does (the `L²` bound is
+   formalised as a *conditional* lemma, see below).
 
 ## What is verified
 
 ### End-to-end lazy-training theorem
 
 `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform`
-(`NTK/MathlibExt/Probability/NTKLazyTrainingWhpExists.lean`).
+(`NTK/MathlibExt/Probability/NTKLazyTrainingWhpExists.lean`), and its
+`tanh` instance
+`ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_tanh`
+(`NTK/MathlibExt/Probability/NTKTanhInstance.lean`).
 
 Setting and hypotheses (all explicit in the Lean statement):
 
-- two-layer network with `1/√p` output scaling, unnormalised squared loss
-  `½ Σᵢ (f(xᵢ) − yᵢ)²`, gradient flow on the input weights and output
+- two-layer network `f(x) = (1/√p) Σⱼ aⱼ σ(⟨wⱼ, x⟩ + bⱼ)`, unnormalised
+  squared loss `½ Σᵢ (f(xᵢ) − yᵢ)²`, gradient flow on the input and output
   weights, **biases frozen**;
 - **paired ±1 initialisation**: `k` neurons `(wⱼ, bⱼ)` are sampled iid from
   an arbitrary probability law `ν`, duplicated, and given output weights
   `+1` / `−1`, so that `f(θ₀) ≡ 0` and `r(0) = −y`;
 - activation `σ` **bounded and differentiable, with `σ′` bounded and
-  Lipschitz** (e.g. `tanh`, sigmoid); inputs bounded, `‖xᵢ‖ ≤ X`;
+  Lipschitz**; inputs bounded, `‖xᵢ‖ ≤ X`. For `σ = tanh` these are proved
+  in `NTKTanhInstance.lean` (`|tanh| ≤ 1`, `tanh′ = 1 − tanh²`,
+  `|tanh′| ≤ 1`, `tanh′` is 1-Lipschitz; also `tanh ∈ C²`, `|tanh″| ≤ 1` for
+  the `L²` lemma);
 - **data assumption**: `λ_min(population NTK under ν) ≥ λ₀ > 0`
-  (hypothesis `hpop`). This is not proved in Lean for any concrete `ν`;
+  (hypothesis `hpop`), the standard non-degeneracy assumption (Du et al.,
+  ICLR 2019 for ReLU; Du et al., ICML 2019 for analytic non-polynomial
+  activations such as tanh). It is **not** proved in Lean for any concrete
+  `ν`;
 - **explicit width conditions**: two matrix-Bernstein width bounds
   (`ntkBernsteinWidth … ≤ k`) and two movement/drift conditions
   (`gfMovementBound … < 1`, `n · gfDriftConst · gfMovementBound < λ₀/4`),
-  all given by closed-form expressions in the Lean source.
+  all closed-form expressions in the Lean source. The drift condition is of
+  order `p ≳ C m³ ‖y‖² / λ₀⁴` (`∼ m⁴/λ₀⁴` for `‖y‖² ∼ m`), the same
+  polynomial lazy-training regime as Du et al.; it is far beyond practical
+  widths (see "Concrete widths" below).
 
 Conclusion: there is a **measurable event `G` of probability ≥ 1 − δ**
 (under `ν^⊗k`) such that for every `ω ∈ G` and **every horizon `T`**:
 
 1. a gradient-flow trajectory on `[0, T]` from the initialisation exists;
-2. it is unique on `[0, T]`;
+2. it is unique on `[0, T]` (among trajectories with the stated
+   right-derivative);
 3. every such trajectory satisfies `‖r(t)‖² ≤ ‖y‖² · exp(−λ₀ t / 2)`
    for all `t ∈ [0, T]`.
 
-The intermediate steps are proved, not assumed:
+Proved, not assumed:
 
-- the flow field is exactly the negative gradient of the squared loss, and
-  the residual satisfies `r′ = −K(θ(t)) r` with `K` the NTK Gram matrix of
-  parameter gradients (residual ODE);
+- the flow field is exactly the negative gradient of the squared loss
+  (`fderiv_sqLossFullNet_apply`), and the residual satisfies
+  `r′ = −K(θ(t)) r` with `K` the NTK Gram matrix (`residualFullNet_ode_on_Icc`);
 - kernel drift along the flow and the coercivity/movement bootstrap
-  (first-exit argument), with no drift or feedback hypothesis;
+  (first-exit argument), with no drift or feedback hypothesis
+  (`fullNet_gradient_flow_lazy_training`);
 - global existence and uniqueness of the flow (Picard–Lindelöf on a
   ball retract plus a trapping argument);
 - initial coercivity w.h.p. via matrix Bernstein, including its
   measurability/integrability side conditions, and measurability of the
   good event.
 
-### Matrix Bernstein and the row-covariance tightening
+**Earlier conditional interfaces.** `NTK.ntk_lazy_training_carrier_parametric`
+(`NTKLazyTrainingEndToEnd.lean`) and
+`ProbabilityTheory.fullNetwork_lazy_kernel_drift_parametric`
+(`FullNTKLazyCarrier.lean`) take coercivity, drift, the residual ODE or the
+movement bound (`hmove`) as hypotheses. They are kept as reusable parametric
+interfaces and are superseded, for the concrete network, by the theorems
+above; their docstrings say so.
+
+### Matrix Bernstein and the row-covariance proxy
 
 - `Matrix.bernstein_full`: matrix Bernstein inequality for sums of
   independent, centred, bounded Hermitian matrices, proved via the
   Lieb / Lieb–Tropp concavity chain.
 - `Matrix.row_covariance_loewner_bound` and
-  `ProbabilityTheory.ntk_matrix_bernstein_tightened`: a generic
-  Bernstein bound whose variance proxy is the row covariance
-  `‖Σᵢ E XᵢXᵢᴴ‖` instead of the crude `R²·p` proxy. This theorem is
-  generic (any independent centred bounded Hermitian summands).
-- The end-to-end theorem above currently uses the standard (untightened)
-  width condition; the tightened bound is not yet composed into it.
+  `ProbabilityTheory.ntk_matrix_bernstein_tightened`: a generic Bernstein
+  bound whose variance proxy is `‖Σᵢ E XᵢXᵢᴴ‖` instead of `R²·p`.
+- The end-to-end theorem currently uses the standard (untightened) width
+  condition; composing the row-covariance proxy into it is future work.
 
-### What is NOT certified
+## What is NOT certified
 
-- **κ ratios (≈ 84 and ≈ 113).** These are numerical: `Float` `#eval`s of
-  a closed-form exchangeability formula (`kappa`, `lamEA2` in
-  `NTKConcentrationMatrixBernsteinTightened.lean`) whose input constants
-  were computed by external quadrature for clipped-ReLU instances. They
-  are not Lean theorems. Clipped-ReLU convergence is not machine-checked
-  (the formal chain requires smooth `σ`).
+- **κ ratios and width certificates are numerical.** Lean certifies the
+  tightened Bernstein *inequality* only. The numbers below come from
+  `calibration/kappa_tanh.py` (fixed seeds; output in
+  `calibration/kappa_tanh_output.txt`) for `σ = tanh`, `w ~ N(0, I_d)`,
+  zero bias, inputs uniform on the sphere, per-neuron slice `A = p·Kⱼ`,
+  `‖A − EA‖ ≤ 2m`, standard proxy `4m²`, data-conditional proxy
+  `‖Σ(X)‖ = ‖E_w[A² | X]‖`, 10 draws of `X`:
+  - `(d, m) = (16, 32)`: `κ ∈ [110.6, 149.0]`, median 122.1; width
+    certificate at `t = 0.3`, `δ = 0.01` (two-sided Bernstein constant `4m`
+    as in the Lean statement): standard `p* ≈ 862,160` vs
+    row-covariance `p* ∈ [7,122, 9,131]`, i.e. 94–121× smaller (median
+    103×);
+  - `(d, m) = (8, 16)`: `κ ∈ [40.0, 63.8]`, median 52.1; `p*` 36–53×
+    smaller (median 45×).
+  The `Float` `#eval`s in `NTKConcentrationMatrixBernsteinTightened.lean`
+  only re-evaluate the *population* closed form (inputs averaged; κ ≈ 268
+  and ≈ 652), which is optimistic for tanh and is not the headline number.
+  Earlier (rebuttal-stage) values 84/113 and 96×/67× were computed for
+  clipped-ReLU; clipped-ReLU is no longer used.
 - **The `Θ(√p)` sup-norm Hessian lower bound** is a paper calculation; it
   is not formalised here. It obstructs the sup-norm Taylor *proof route*
-  only.
-- **The `L²` Chizat–Bach linearisation bound**
-  (`NTK.MathlibExt.Probability.chizat_bach_analytical_softplus_L2_unconditional`)
-  is conditional: it requires `σ ∈ C²` with bounded `σ′`, `σ″`, a
-  differentiable parameter trajectory `θ′ = −G` with
-  `‖G(t)‖ ≤ √Kmax · ‖r(t)‖`, residual decay
-  `‖r(t)‖ ≤ ‖r₀‖ e^{−Kmax t/2}`, bounded inputs, and a uniform bound on
-  the output weights along the segment `[θ₀, θ(T)]`. The suffix
-  `_unconditional` in the name refers only to the Hessian bound being
-  discharged internally; these hypotheses are not derived from the
-  end-to-end theorem.
-- `λ₀ > 0` for a concrete initialisation law (e.g. Gaussian) is not
-  proved.
+  only; it does not show that linearisation fails along gradient-flow
+  trajectories.
+- **The `L²` linearisation bound is conditional.**
+  `NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general`
+  (`Calculus/FullNetworkSecondFrechet.lean`) proves
+  `|f(θ(T)) − f(θ₀) − Df(θ₀)(θ(T) − θ₀)| ≤ (L₀/(2√m)) (2√Kmax r₀/ρ)²`
+  for any `C²` activation with bounded `σ′`, `σ″`, but for an *abstract*
+  `L²` flow `θ′ = −G`: the residual decay at rate `ρ`, the gradient bound
+  `‖G‖ ≤ √Kmax ‖r‖` and an output-weight bound along `[θ₀, θ(T)]` are
+  hypotheses, not derived from the end-to-end theorem. The older names
+  `chizat_bach_analytical_softplus_L2_unconditional` /
+  `chizat_bach_energy_movement_L2_bounded` are the special case `ρ = Kmax`
+  (which for an NTK flow requires `λ_max/λ_min ≲ 2`); "unconditional" in
+  those names refers only to the Hessian bound being proved.
+- `λ₀ > 0` for a concrete initialisation law is not proved.
+- Non-smooth activations (ReLU, clipped-ReLU) are not covered by the
+  formal chain.
 
 Every theorem in the development is `sorry`-free against the pinned
 Mathlib revision, and the flagship theorems' axiom sets are contained in
 `{propext, Classical.choice, Quot.sound}` (checked by `VERIFY.sh`).
 
+### Concrete widths of the end-to-end theorem (numerical)
+
+`calibration/widths_tanh.py` evaluates the Lean width hypotheses for
+`σ = tanh` (`M = M′ = Lip(σ′) = 1`, `X = 1`, `‖y‖ = √m`, `δ = 0.01`) at the
+data-conditional `λ₀(X) = λ_min(E_w[A | X])` (tanh, zero bias:
+`λ₀ ∈ [0.048, 0.066]` at `(d, m) = (8, 16)`, `[0.054, 0.086]` at
+`(16, 32)`). The drift condition dominates: `p ≳ 2.5·10¹⁵`–`5.4·10¹⁵` at
+`m = 16` and `≳ 1.0·10¹⁶`–`5.5·10¹⁶` at `m = 32` (Bernstein conditions
+`p ≳ 10⁸`–`10⁹`). These are the widths of the formal theorem and are
+unrelated to the concentration-only certificate above.
+
 ## Claim → Lean theorem
 
-All files are under `NTK/MathlibExt/`.
+All files are under `NTK/MathlibExt/`. The table and the full statements
+can be regenerated from source with `python3 scripts/extract_signatures.py`
+(Markdown) or `--latex-dir DIR` (one listing per declaration, used in the paper).
 
 | Claim | File | Theorem |
 |---|---|---|
 | End-to-end: w.p. ≥ 1−δ, for all `T`, GF exists, is unique, `‖r(t)‖² ≤ ‖y‖² e^{−λ₀t/2}` | `Probability/NTKLazyTrainingWhpExists.lean` | `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform` |
+| Same, instantiated at `σ = tanh` | `Probability/NTKTanhInstance.lean` | `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_tanh` |
+| tanh satisfies the activation hypotheses | `Probability/NTKTanhInstance.lean` | `NTK.Tanh.hasDerivAt_tanh`, `NTK.Tanh.lipschitzWith_deriv_tanh`, `NTK.Tanh.abs_iteratedDeriv_two_tanh_le_one` |
 | Same, fixed horizon `T` | `Probability/NTKLazyTrainingWhpExists.lean` | `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists` |
 | Good event is measurable | `Probability/NTKLazyTrainingWhpExists.lean` | `ProbabilityTheory.measurableSet_setOf_antisymInit_coercive` |
 | Existence of the GF on `[0, T]` | `Probability/NTKGradientFlowExistence.lean` | `ProbabilityTheory.exists_fullNet_gradient_flow` |
@@ -113,33 +200,15 @@ All files are under `NTK/MathlibExt/`.
 | Residual ODE `r′ = −K(θ(t)) r` along the flow | `Probability/NTKGradientFlowResidual.lean` | `ProbabilityTheory.residualFullNet_ode_on_Icc` |
 | Paired init gives `r(0) = −y`, `|aⱼ(0)| = 1` | `Probability/NTKAntisymmetricInit.lean` | `ProbabilityTheory.residualFullNet_antisymInit`, `ProbabilityTheory.abs_antisymInitParam_fst` |
 | Bernstein side conditions (measurability, integrability) | `Probability/NTKBernsteinRegularity.lean` | `ProbabilityTheory.empiricalFullNTK_matrix_bernstein_real_of_continuous` |
+| Lieb's concavity theorem (trace-exp form) | `MatrixAnalysis/LiebTroppConcave.lean` | `Matrix.lieb_tropp_concave` |
 | Matrix Bernstein inequality | `MatrixAnalysis/MatrixBernsteinFinal.lean` | `Matrix.bernstein_full` |
 | Row-covariance Loewner bridge | `MatrixAnalysis/RowCovarianceLoewner.lean` | `Matrix.row_covariance_loewner_bound` |
-| Row-covariance tightened Bernstein (generic) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `ProbabilityTheory.ntk_matrix_bernstein_tightened` |
-| Earlier compositional carrier (assumes coercivity, drift, residual ODE) | `Probability/NTKLazyTrainingEndToEnd.lean` | `NTK.ntk_lazy_training_carrier_parametric` |
-| `L²` Chizat–Bach `O(1/√p)` linearisation bound (conditional, see above) | `Calculus/FullNetworkSecondFrechet.lean` | `NTK.MathlibExt.Probability.chizat_bach_analytical_softplus_L2_unconditional` |
-| `L²` energy movement bound | `Probability/ChizatBachEnergyMovementL2.lean` | `NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded` |
-| κ ≈ 84 / 113 (numerics only, `Float`) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `kappa`, `lamEA2` (`#eval`) |
-
-## Repository layout
-
-```
-NTK/
-├── Foundations/          concentration substrate (Hoeffding, McDiarmid, RKHS)
-├── MathlibExt/
-│   ├── MatrixAnalysis/   Lieb / Lieb–Tropp / matrix Bernstein
-│   ├── Probability/      NTK concentration, gradient-flow lazy training
-│   ├── Calculus/         gradient flow, Hessian bounds, L² lift
-│   ├── Analysis/         parameter-norm wrappers, standard normal CDF
-│   └── Topology/         auxiliary density results
-├── Preliminaries/        concentration API re-export
-├── Kernels/              representer theorem
-├── Probabilistic/        PAC-Bayes core
-└── SupervisedLearning/   ERM/risk substrate
-```
-
-The umbrella file `NTK.lean` imports the flagship modules; the default
-`lake build` target builds every module under `NTK/`.
+| Row-covariance Bernstein (generic) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `ProbabilityTheory.ntk_matrix_bernstein_tightened` |
+| `L²` linearisation bound, separate `ρ`, `Kmax` (conditional) | `Calculus/FullNetworkSecondFrechet.lean` | `NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general` |
+| `L²` movement bound (conditional) | `Probability/ChizatBachEnergyMovementL2.lean` | `NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded_general` |
+| Earlier conditional carrier (superseded) | `Probability/NTKLazyTrainingEndToEnd.lean` | `NTK.ntk_lazy_training_carrier_parametric` |
+| Earlier conditional drift interface, `hmove` assumed (superseded) | `Probability/FullNTKLazyCarrier.lean` | `ProbabilityTheory.fullNetwork_lazy_kernel_drift_parametric` |
+| κ, population closed form (numerics only, `Float`) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `kappa`, `lamEA2`, `bernsteinWidthFloat` (`#eval`) |
 
 ## Build
 
@@ -150,6 +219,8 @@ lake build
 
 Toolchain: `leanprover/lean4:v4.27.0-rc1`.
 Mathlib pin: commit `80732f7660133e80dc57657649e7e09584749454`.
+The default `lake build` target builds every module under `NTK/`; the
+umbrella file `NTK.lean` imports the flagship modules.
 
 ## Verify
 
@@ -157,20 +228,69 @@ Mathlib pin: commit `80732f7660133e80dc57657649e7e09584749454`.
 ./VERIFY.sh
 ```
 
-This performs three checks:
+This performs four checks:
 
-1. **`sorry`/`admit` scan** over every `.lean` file under `NTK/`.
-   Expected count: `0`.
-2. **Axiom audit.** Runs `#print axioms` on the flagship theorems. Each
-   axiom set must be a subset of `{propext, Classical.choice, Quot.sound}`.
+1. **`sorry`/`admit` scan** over every `.lean` file under `NTK/`, plus a
+   `lake build` whose log must contain no `declaration uses 'sorry'`.
+2. **Axiom audit.** Runs `#print axioms` on the flagship theorems
+   (end-to-end theorem and its tanh instance, its proved ingredients,
+   Bernstein, the conditional `L²` lemmas and the superseded interfaces).
+   Each axiom set must be a subset of `{propext, Classical.choice,
+   Quot.sound}`; Lean's line-wrapped axiom lists are joined before
+   parsing, and a self-test checks that a wrapped list containing
+   `sorryAx` is rejected.
 3. **Numerical calibration (not a proof).** Evaluates the `Float`
-   expressions `kappa`/`lamEA2` and checks they print `84.0843…` and
-   `112.6958…`.
+   population closed form for tanh and checks it prints `268.3667…` and
+   `651.9120…`.
+4. **Signature extraction.** `scripts/extract_signatures.py --check`
+   locates every flagship declaration in the source; if the paper sources
+   are checked out next to the artifact (`../arxiv/lean`), `--diff` checks
+   that the paper's listings are identical to freshly extracted ones.
+
+## Reproducing the numbers
+
+```bash
+python3 calibration/kappa_tanh.py    # κ, data-conditional Σ(X), λ₀(X), p*  (~1–2 min)
+python3 calibration/widths_tanh.py   # concrete widths of the end-to-end theorem
+```
+
+Both scripts use fixed seeds and need only `numpy` and `scipy`.
+
+## Repository layout
+
+```
+NTK/
+├── Foundations/          concentration substrate (Hoeffding, McDiarmid, RKHS)
+├── MathlibExt/
+│   ├── MatrixAnalysis/   Lieb / Lieb–Tropp / matrix Bernstein
+│   ├── Probability/      NTK concentration, gradient-flow lazy training, tanh instance
+│   ├── Calculus/         gradient flow, Hessian bounds, L² lift
+│   ├── Analysis/         parameter-norm wrappers, standard normal CDF
+│   └── Topology/         auxiliary density results
+├── Preliminaries/        concentration API re-export
+├── Kernels/              representer theorem
+├── Probabilistic/        PAC-Bayes core
+└── SupervisedLearning/   ERM/risk substrate
+calibration/              numerical scripts (κ, widths) and their outputs
+scripts/                  signature extraction for the paper listings
+```
+
+## Citation
+
+```bibtex
+@inproceedings{zhu2027verifying,
+  title     = {Verifying and Strengthening Neural Tangent Kernel Theory},
+  author    = {Zhu, Hao},
+  booktitle = {Proceedings of the ACM SIGKDD Conference on Knowledge Discovery
+               and Data Mining (KDD '27)},
+  year      = {2027}
+}
+```
 
 ## License
 
-MIT (see [`LICENSE`](./LICENSE)). Portions of `Foundations/` derive from
-an upstream Rademacher-complexity library that carries its own
-copyright; downstream contributions in this project are released under
-the same terms. External URLs to third-party repositories have been
-masked for double-blind review.
+Apache License 2.0 (see [`LICENSE`](./LICENSE)), the same licence as
+Mathlib. Portions of `NTK/Foundations/` derive from the upstream
+Rademacher-complexity library `lean-rademacher` (Tsukamoto, Kasaura,
+Onda, Sonoda, Mizuno; Apache 2.0); where present, their original
+copyright notices are retained in the file headers.

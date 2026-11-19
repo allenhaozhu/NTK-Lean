@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Anonymous Authors. All rights reserved.
+Copyright (c) 2026 Hao Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anonymous Authors
+Authors: Hao Zhu
 -/
 import NTK.MathlibExt.Analysis.ParamL2
 import NTK.MathlibExt.Probability.NTKWidthIndependentMovement
@@ -186,12 +186,17 @@ theorem chizat_bach_energy_movement_L2_bounded_general
 
 /-- **Chizat–Bach headline L² movement bound.**
 
-The standard NTK convention identifies the coercivity constant `ρ` with
-the training-kernel spectral floor `Kmax` (the smallest eigenvalue of the
-Gram matrix `K(θ₀)`, preserved under lazy training by
-`ntk_coercivity_preservation`). Under this identification and the
-kernel-operator gradient bound `‖∇L‖ ≤ √Kmax · ‖r‖`, the general
-parametric-shell bound simplifies to
+**Caveat.** This special case uses a single constant `Kmax` both as the
+residual decay rate (`hr_decay`, which for an NTK flow needs
+`λ_min(K) ≳ Kmax/2`) and as the gradient bound (`hG_bound`, which needs
+`λ_max(K) ≤ Kmax`).  For an NTK flow both can hold only if
+`λ_max(K)/λ_min(K) ≲ 2`.  In general use
+`chizat_bach_energy_movement_L2_bounded_general`, which keeps the decay
+rate `ρ` and the gradient bound `Kmax` (an upper bound on the largest
+eigenvalue) separate.  This is an abstract-flow lemma: `θ_L2`, `G` and
+`r_norm` are arbitrary and `hr_decay`, `hG_bound` are hypotheses.
+
+With `ρ = Kmax` the general parametric-shell bound simplifies to
 
   `‖θ_L2(T) - θ_L2(0)‖ ≤ 2 · r₀ · √Kmax / Kmax`.
 
@@ -207,12 +212,7 @@ This is the **width-independent** bound announced in the module docstring
 
 Taylor remainder — the `O(1/√m) = O(1/√p)` linearization shape.
 
-**Extra hypothesis over the general form.** `Kmax > 0` (strict positivity
-of the kernel spectrum). This is the standard NTK non-degeneracy
-assumption; it holds when the initialization is non-collinear on the
-training set (the exponential-decay hypothesis
-`ntk_lazy_training_carrier_parametric` already implicitly uses `Kmax > 0`
-to state the decay). -/
+**Extra hypothesis over the general form.** `Kmax > 0`. -/
 theorem chizat_bach_energy_movement_L2_bounded
     {d m : ℕ}
     (θ_L2 : ℝ → ParamL2 d m)

@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Anonymous Authors. All rights reserved.
+Copyright (c) 2026 Hao Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anonymous Authors
+Authors: Hao Zhu
 -/
 import NTK.MathlibExt.MatrixAnalysis.HermitianSqLeNormSqOne
 import NTK.MathlibExt.Probability.NTKConcentrationMatrixBernstein
@@ -25,9 +25,10 @@ tighter proxy `‖Σ‖` instead of `R^2 * card ι` without further work.
 
 The concrete factor of the tightening (`κ = (R^2 * card ι) / ‖Σ‖`)
 depends on the input distribution and activation of the underlying
-NTK model.  Numerical values `κ ≈ 84×` for `(p=32, d=8, m=16)` and
-`κ ≈ 113×` for `(p=64, d=16, m=32)` under an iid clipped-ReLU model
-are computed in `NTKConcentrationMatrixBernsteinTightened.lean`.
+NTK model.  Numerical (not certified) values for the iid tanh NTK
+model are computed by `calibration/kappa_tanh.py`; the population
+closed form is re-evaluated by `Float` `#eval`s in
+`NTKConcentrationMatrixBernsteinTightened.lean`.
 
 ## Main result
 
