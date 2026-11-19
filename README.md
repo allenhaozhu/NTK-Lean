@@ -259,9 +259,12 @@ This performs four checks:
    population closed form for tanh and checks it prints `268.3667…` and
    `651.9120…`.
 4. **Signature extraction.** `scripts/extract_signatures.py --check`
-   locates every flagship declaration in the source; if the paper sources
-   are checked out next to the artifact (`../arxiv/lean`), `--diff` checks
-   that the paper's listings are identical to freshly extracted ones.
+   locates every flagship declaration in the source. If the paper source
+   is available (default `../arxiv/main.tex`, override with
+   `PAPER_TEX=/path/to/main.tex ./VERIFY.sh`), `--check-tex` checks that
+   every Lean listing inlined in the paper is byte-identical to a freshly
+   extracted one, and that the paper has no listing without an
+   auto-generated header; otherwise this sub-check is skipped.
 
 ## Reproducing the numbers
 

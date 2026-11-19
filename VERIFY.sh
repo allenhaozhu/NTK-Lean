@@ -197,12 +197,16 @@ if command -v python3 >/dev/null 2>&1; then
   SIG_OUT=$(python3 scripts/extract_signatures.py --check 2>&1) || {
     echo "     ${RED}FAIL${RST}  $SIG_OUT"; exit 1; }
   echo "     ${GRN}OK${RST}  $SIG_OUT"
-  # If the paper sources sit next to the artifact, check that the listings
-  # used in the paper are identical to freshly extracted ones.
-  if [ -d ../arxiv/lean ]; then
-    DIFF_OUT=$(python3 scripts/extract_signatures.py --diff ../arxiv/lean 2>&1) || {
+  # If the paper source sits next to the artifact, check that every Lean
+  # listing inlined in it is identical to a freshly extracted one.
+  # Override the location with PAPER_TEX=/path/to/main.tex.
+  PAPER_TEX="${PAPER_TEX:-../arxiv/main.tex}"
+  if [ -f "$PAPER_TEX" ]; then
+    DIFF_OUT=$(python3 scripts/extract_signatures.py --check-tex "$PAPER_TEX" 2>&1) || {
       echo "     ${RED}FAIL${RST}  $DIFF_OUT"; exit 1; }
     echo "     ${GRN}OK${RST}  $DIFF_OUT"
+  else
+    echo "     ${DIM}SKIP${RST}  paper source $PAPER_TEX not found (set PAPER_TEX to check its listings)."
   fi
 else
   echo "     ${DIM}SKIP${RST}  python3 not available."

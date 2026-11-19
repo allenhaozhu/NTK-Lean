@@ -6,6 +6,7 @@ Usage:
   python3 scripts/extract_signatures.py --latex-dir DIR  # one LaTeX file per declaration (environment `leanlisting`, a verbatim env defined by the paper)
   python3 scripts/extract_signatures.py --check         # exit 1 if a name is missing
   python3 scripts/extract_signatures.py --diff DIR      # exit 1 if DIR (e.g. ../arxiv/lean) differs from source
+  python3 scripts/extract_signatures.py --check-tex F   # exit 1 if a listing inlined in paper F (e.g. ../arxiv/main.tex) differs from source
 
 For each (file, fully-qualified name) in FLAGSHIP the script locates the
 declaration, verifies that the enclosing `namespace` matches the qualified
@@ -158,6 +159,36 @@ def main(argv):
             print(f"DIFF: {len(bad)} listing file(s) in {target} differ from source: {', '.join(bad)}")
             return 1
         print(f"OK: {len(gen)} listing files in {target} match the source.")
+        return 0
+    if "--check-tex" in argv:
+        # Every Lean listing inlined in the paper (an `AUTO-GENERATED from ...`
+        # comment followed by a `leanlisting` environment) must be byte-identical
+        # to a freshly extracted listing, and every `leanlisting` in the paper
+        # must carry such a header.
+        import tempfile
+        tex_path = pathlib.Path(argv[argv.index("--check-tex") + 1])
+        tex = tex_path.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            rc = main(["--latex-dir", tmp, "--quiet"])
+            if rc:
+                return rc
+            gen = {f.read_text(encoding="utf-8").rstrip("\n")
+                   for f in pathlib.Path(tmp).glob("*.tex") if f.name != "INDEX.tex"}
+        block_re = re.compile(
+            r"^% AUTO-GENERATED from (\S+) -- do not edit\.\n"
+            r"\\begin\{leanlisting\}\n.*?\n\\end\{leanlisting\}", re.M | re.S)
+        blocks = list(block_re.finditer(tex))
+        n_env = len(re.findall(r"^\\begin\{leanlisting\}", tex, re.M))
+        bad = [m.group(1) for m in blocks if m.group(0) not in gen]
+        if not blocks:
+            print(f"DIFF: no auto-generated Lean listings found in {tex_path}")
+            return 1
+        if n_env != len(blocks):
+            bad.append(f"{n_env - len(blocks)} leanlisting environment(s) without an AUTO-GENERATED header")
+        if bad:
+            print(f"DIFF: {len(bad)} Lean listing(s) in {tex_path} differ from source: {', '.join(bad)}")
+            return 1
+        print(f"OK: {len(blocks)} Lean listings inlined in {tex_path} match the source.")
         return 0
     if "--latex-dir" in argv:
         outd = pathlib.Path(argv[argv.index("--latex-dir") + 1]); outd.mkdir(parents=True, exist_ok=True)
