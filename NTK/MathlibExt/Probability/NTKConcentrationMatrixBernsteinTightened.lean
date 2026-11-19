@@ -268,8 +268,10 @@ tables; none of it is a theorem.  The certified statement is
 `ProbabilityTheory.ntk_matrix_bernstein_tightened` above.
 
 Running example: `σ = tanh`, `w ~ N(0, I_d)`, zero bias, inputs
-`x_1, …, x_m` iid uniform on `S^{d-1}`.  The per-neuron slice
-`A := p · K_j` has entries `A_ab = σ(z_a) σ(z_b) + σ'(z_a) σ'(z_b) ⟨x_a, x_b⟩`
+`x_1, …, x_m` iid uniform on `S^{d-1}`.  Under the paired initialisation
+the width is `p = 2k` and both copies of a pair have the same slice, so
+`K(θ₀) = (1/k) ∑_{i=1}^k A_i` with `k` independent summands.  The slice `A_i`
+has entries `A_ab = σ(z_a) σ(z_b) + σ'(z_a) σ'(z_b) ⟨x_a, x_b⟩`
 with `z_a = ⟨w, x_a⟩` (this is `neuronNTK + gradNeuronNTK`); `A` is PSD with
 `‖A‖ ≤ 2m`, so the `p`-free range is `R_A = 2m` and the standard variance
 proxy is `R_A² = 4m²`.
@@ -303,11 +305,12 @@ def lamEA2 (m q0 q1 r1 r2 : Float) : Float :=
 def kappa (m lam : Float) : Float :=
   4.0 * m * m / lam
 
-/-- Width certificate from the two-sided matrix Bernstein tail for
-`K = (1/p) ∑_j A_j` with range `R_A = 2m` and variance proxy `v`, using the
+/-- Number of independent neuron pairs `k*` certified by the two-sided matrix
+Bernstein tail for `K = (1/k) ∑_i A_i` (range `R_A = 2m`, variance proxy `v`);
+the total width is `p* = 2 k*`.  Uses the
 constant of the Lean statement (`bernstein_full` bounds the one-sided tail
 by `2m · exp(…)`; the two-sided tail via `±X` and a union bound is `4m · exp(…)`):
-`p* = log (4m/δ) · (2 v + 2 R_A t / 3) / t²`. -/
+`k* = log (4m/δ) · (2 v + 2 R_A t / 3) / t²`. -/
 def bernsteinWidthFloat (m v t δ : Float) : Float :=
   Float.log (4.0 * m / δ) * (2.0 * v + 2.0 * (2.0 * m) * t / 3.0) / (t * t)
 
@@ -324,7 +327,7 @@ def tanhQ1d16 : Float := 0.178659802448
 #eval kappa 32.0 (lamEA2 32.0 tanhQ0 tanhQ1d16 0.0 0.0)
 
 -- Width certificate at t = 0.3, δ = 0.01, (d, m) = (16, 32):
--- standard proxy v = 4 m² = 4096: expected ≈ 862160
+-- standard proxy v = 4 m² = 4096: expected k* ≈ 862160 pairs (p* = 2k* ≈ 1724321)
 #eval bernsteinWidthFloat 32.0 4096.0 0.3 0.01
--- population row-covariance proxy: expected ≈ 2665
+-- population row-covariance proxy: expected k* ≈ 2665 pairs (p* ≈ 5331)
 #eval bernsteinWidthFloat 32.0 (lamEA2 32.0 tanhQ0 tanhQ1d16 0.0 0.0) 0.3 0.01

@@ -112,7 +112,8 @@ import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
 #print axioms NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general
 EOF
 
-AXIOM_OUT=$(lake env lean "$AUDIT_FILE" 2>&1 || true)
+AXIOM_RC=0
+AXIOM_OUT=$(lake env lean "$AUDIT_FILE" 2>&1) || AXIOM_RC=$?
 echo "$AXIOM_OUT" | sed -n 's/^/     /p'
 
 # Extract every axiom name from `#print axioms` output.  Lean wraps long
@@ -139,27 +140,27 @@ if [ "$SELFTEST_BAD" != "sorryAx" ] || [ -n "$SELFTEST_OK" ]; then
 fi
 echo "     ${GRN}OK${RST}  whitelist self-test: a wrapped list containing sorryAx is rejected."
 
-# Every #print axioms line must have produced an axiom report (no errors).
-EXPECTED=$(grep -c '^#print axioms' "$AUDIT_FILE")
-GOT=$(echo "$AXIOM_OUT" | grep -cE 'depends on axioms|does not depend on any axioms' || true)
-if echo "$AXIOM_OUT" | grep -q 'error'; then
-  echo "     ${RED}FAIL${RST}  Lean reported an error while printing axioms."
+# Lean must exit cleanly and report on every #print axioms line.
+if [ "$AXIOM_RC" -ne 0 ] || echo "$AXIOM_OUT" | grep -q 'error'; then
+  echo "     ${RED}FAIL${RST}  Lean exited with status $AXIOM_RC or reported an error while printing axioms."
   exit 1
 fi
-if [ "$GOT" -ne "$EXPECTED" ]; then
-  echo "     ${RED}FAIL${RST}  expected $EXPECTED axiom reports, got $GOT."
+EXPECTED=$(grep -c '^#print axioms' "$AUDIT_FILE")
+# Reports with a list ("depends on axioms: [...]") and reports with no axioms
+# ("does not depend on any axioms") are counted separately; together they must
+# account for every #print axioms line, and every list must be parsed.
+NDEP=$(echo "$AXIOM_OUT" | grep -c 'depends on axioms' || true)
+NNONE=$(echo "$AXIOM_OUT" | grep -c 'does not depend on any axioms' || true)
+NLIST=$(echo "$AXIOM_OUT" | tr '\n' ' ' | grep -oE '\[[^]]*\]' | wc -l)
+if [ "$NLIST" -ne "$NDEP" ] || [ $((NLIST + NNONE)) -ne "$EXPECTED" ]; then
+  echo "     ${RED}FAIL${RST}  expected $EXPECTED axiom reports; parsed $NLIST lists ($NDEP 'depends on' lines) + $NNONE no-axiom reports."
   exit 1
 fi
 
 # Whitelist check: only {propext, Classical.choice, Quot.sound} allowed.
 BADAX=$(echo "$AXIOM_OUT" | bad_axioms)
-NLIST=$(echo "$AXIOM_OUT" | tr '\n' ' ' | grep -oE '\[[^]]*\]' | wc -l)
-if [ "$NLIST" -ne "$GOT" ] && ! echo "$AXIOM_OUT" | grep -q 'does not depend on any axioms'; then
-  echo "     ${RED}FAIL${RST}  parsed $NLIST axiom lists but Lean printed $GOT reports."
-  exit 1
-fi
 if [ -z "$BADAX" ]; then
-  echo "     ${GRN}OK${RST}  all $GOT axiom sets ⊆ {propext, Classical.choice, Quot.sound} ($NLIST lists parsed)."
+  echo "     ${GRN}OK${RST}  all $EXPECTED axiom reports checked ($NLIST lists parsed, $NNONE axiom-free); axiom sets ⊆ {propext, Classical.choice, Quot.sound}."
 else
   echo "     ${RED}FAIL${RST}  unexpected axioms detected:"
   echo "$BADAX" | sed -n 's/^/       /p'

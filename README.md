@@ -32,12 +32,13 @@ formalisation exposed:
    `σ = tanh`.
 2. **Row-covariance variance proxy (Lean inequality; numerical
    calibration).** The matrix Bernstein carrier is parametric in the
-   variance proxy. Replacing the standard proxy `R²p` by the row covariance
+   variance proxy. Replacing the standard proxy `R²N` (with `N = k = p/2` independent
+   summands in this application) by the row covariance
    `‖Σⱼ E Xⱼ²‖` is classical (Tropp 2015, §6.1) and is not claimed as new
    mathematics; the Lean development makes the proxy an explicit argument,
    which exposed a 36–121× slack (medians 45× at `(m, d) = (16, 8)` and
-   103× at `(32, 16)`) in the concentration-step width certificate on the
-   paper's numerical instances.
+   103× at `(32, 16)`) in the estimated concentration-step width
+   certificate on the paper's numerical instances.
    The ratios are **numerics**, not Lean theorems.
 3. **Parameter-norm observation (paper calculation, not Lean).** The
    Hessian of the network has operator norm `Θ(√p)` on the sup-norm ball,
@@ -69,10 +70,16 @@ Setting and hypotheses (all explicit in the Lean statement):
   `|tanh′| ≤ 1`, `tanh′` is 1-Lipschitz; also `tanh ∈ C²`, `|tanh″| ≤ 1` for
   the `L²` lemma);
 - **data assumption**: `λ_min(population NTK under ν) ≥ λ₀ > 0`
-  (hypothesis `hpop`), the standard non-degeneracy assumption (Du et al.,
-  ICLR 2019 for ReLU; Du et al., ICML 2019 for analytic non-polynomial
-  activations such as tanh). It is **not** proved in Lean for any concrete
-  `ν`;
+  (hypothesis `hpop`), the standard non-degeneracy assumption. It is not
+  automatic: for an arbitrary `ν` it can fail (e.g. for `ν` a point mass at
+  `w = 0, b = 0` and `σ = tanh`, `tanh 0 = 0` and `tanh′ 0 = 1` give the
+  input Gram matrix `⟨x_a, x_b⟩` as population NTK, which is singular
+  whenever `m > d`). Known sufficient conditions are Gaussian weights
+  `w ~ N(0, I_d)` with zero bias and pairwise non-parallel inputs, for ReLU (Du et al.,
+  ICLR 2019, Thm. 3.1) and for analytic non-polynomial activations such as
+  tanh (Du et al., ICML 2019); these concern the `σ′σ′⟨x, x′⟩` block, which
+  the full population NTK dominates. `hpop` is kept as an assumption and is
+  **not** proved in Lean for any concrete `ν`;
 - **explicit width conditions**: two matrix-Bernstein width bounds
   (`ntkBernsteinWidth … ≤ k`) and two movement/drift conditions
   (`gfMovementBound … < 1`, `n · gfDriftConst · gfMovementBound < λ₀/4`),
@@ -119,26 +126,35 @@ above; their docstrings say so.
   Lieb / Lieb–Tropp concavity chain.
 - `Matrix.row_covariance_loewner_bound` and
   `ProbabilityTheory.ntk_matrix_bernstein_tightened`: a generic Bernstein
-  bound whose variance proxy is `‖Σᵢ E XᵢXᵢᴴ‖` instead of `R²·p`.
+  bound whose variance proxy is `‖Σᵢ E XᵢXᵢᴴ‖` instead of `R²·N` (with `N = k = p/2` independent summands in this
+  application).
 - The end-to-end theorem currently uses the standard (untightened) width
   condition; composing the row-covariance proxy into it is future work.
 
 ## What is NOT certified
 
-- **κ ratios and width certificates are numerical.** Lean certifies the
-  tightened Bernstein *inequality* only. The numbers below come from
-  `calibration/kappa_tanh.py` (fixed seeds; output in
+- **κ ratios and width certificates are numerical estimates.** Lean
+  certifies the tightened Bernstein *inequality* only. The numbers below
+  come from `calibration/kappa_tanh.py` (fixed seeds; output in
   `calibration/kappa_tanh_output.txt`) for `σ = tanh`, `w ~ N(0, I_d)`,
-  zero bias, inputs uniform on the sphere, per-neuron slice `A = p·Kⱼ`,
-  `‖A − EA‖ ≤ 2m`, standard proxy `4m²`, data-conditional proxy
-  `‖Σ(X)‖ = ‖E_w[A² | X]‖`, 10 draws of `X`:
-  - `(d, m) = (16, 32)`: `κ ∈ [110.6, 149.0]`, median 122.1; width
-    certificate at `t = 0.3`, `δ = 0.01` (two-sided Bernstein constant `4m`
-    as in the Lean statement): standard `p* ≈ 862,160` vs
-    row-covariance `p* ∈ [7,122, 9,131]`, i.e. 94–121× smaller (median
-    103×);
-  - `(d, m) = (8, 16)`: `κ ∈ [40.0, 63.8]`, median 52.1; `p*` 36–53×
-    smaller (median 45×).
+  zero bias, inputs uniform on the sphere. Under the paired initialisation
+  both copies of a pair have the same slice, so `K(θ₀) = (1/k) Σᵢ Aᵢ` with
+  `k = p/2` *independent* pair matrices `Aᵢ`; `‖Aᵢ − EAᵢ‖ ≤ 2m`, standard
+  proxy `4m²`, data-conditional proxy `‖Σ(X)‖ = ‖E_w[A² | X]‖` (Monte
+  Carlo plug-in estimate, 10 draws of `X`). The Bernstein inversion gives
+  `k*` independent pairs (two-sided constant `4m`, as in the Lean
+  statement) and total width `p* = 2k*`. These are *estimated* certificate
+  widths: a plug-in estimate of the proxy can underestimate it, so the
+  script also reports a heuristic sensitivity margin `v₊ = v̂ + 3‖SE‖_F`
+  (batch-means standard errors; no coverage level is claimed), at most
+  1.4% / 3.1% above the estimate.
+  - `(d, m) = (16, 32)`: `κ ∈ [110.6, 149.0]`, median 122.1; at `t = 0.3`,
+    `δ = 0.01`: standard `p* ≈ 1,724,321` vs row-covariance
+    `p* ∈ [14,244, 18,263]`, i.e. 94–121× smaller (median 103×; 93–118×
+    with the heuristic margin);
+  - `(d, m) = (8, 16)`: `κ ∈ [40.0, 63.8]`, median 52.1; standard
+    `p* ≈ 400,108` vs `p* ∈ [7,499, 11,225]`, i.e. 36–53× smaller (median
+    45×; 35–53× with the heuristic margin).
   The `Float` `#eval`s in `NTKConcentrationMatrixBernsteinTightened.lean`
   only re-evaluate the *population* closed form (inputs averaged; κ ≈ 268
   and ≈ 652), which is optimistic for tanh and is not the headline number.
@@ -174,7 +190,7 @@ Mathlib revision, and the flagship theorems' axiom sets are contained in
 `σ = tanh` (`M = M′ = Lip(σ′) = 1`, `X = 1`, `‖y‖ = √m`, `δ = 0.01`) at the
 data-conditional `λ₀(X) = λ_min(E_w[A | X])` (tanh, zero bias:
 `λ₀ ∈ [0.048, 0.066]` at `(d, m) = (8, 16)`, `[0.054, 0.086]` at
-`(16, 32)`). The drift condition dominates: `p ≳ 2.5·10¹⁵`–`5.4·10¹⁵` at
+`(16, 32)`; quadrature estimates, not certificates). The drift condition dominates: `p ≳ 2.5·10¹⁵`–`5.4·10¹⁵` at
 `m = 16` and `≳ 1.0·10¹⁶`–`5.5·10¹⁶` at `m = 32` (Bernstein conditions
 `p ≳ 10⁸`–`10⁹`). These are the widths of the formal theorem and are
 unrelated to the concentration-only certificate above.

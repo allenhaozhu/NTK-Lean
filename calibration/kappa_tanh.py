@@ -7,16 +7,24 @@ the numbers below only instantiate it.
 
 Model (paper Sec. "Width certificate"; Lean `neuronNTK` + `gradNeuronNTK`, bias 0):
   sigma = tanh, sigma' = 1 - tanh^2, w ~ N(0, I_d), inputs x_1..x_m iid Unif(S^{d-1}).
-  Per-neuron slice A := p K_j,  A_ab = s(z_a)s(z_b) + s'(z_a)s'(z_b)<x_a,x_b>,  z_a = <w, x_a>.
-  ||A|| <= 2m and A is PSD, so ||A - EA|| <= 2m =: R_A  (p-free normalisation).
-  K(theta_0) = (1/p) sum_j A_j;   v := ||E A^2||;   standard proxy v_std := R_A^2 = 4m^2.
-  kappa := v_std / v.
-  Width certificate (matrix Bernstein, two-sided, deviation t, failure prob delta), with the
-  constant of the Lean statement: `Matrix.bernstein_full` bounds the one-sided tail by
-  2m exp(-t^2/(2v + 2 R t/3)); applying it to +-X and taking a union bound gives 4m, so
-     p*(v) = log(4m/delta) * (2 v + 2 R_A t / 3) / t^2 .
-  (The textbook two-sided constant 2m would give log(2m/delta); the ratio p*_std/p*_tight
-  does not depend on this constant.)
+  Paired initialisation: k iid neurons, each duplicated with output weights +1 / -1, so the
+  width is p = 2k.  Since a^2 = 1, both copies of pair i have the SAME slice
+     A_i,  (A_i)_ab = s(z_a)s(z_b) + s'(z_a)s'(z_b)<x_a,x_b>,  z_a = <w_i, x_a>,
+  and K(theta_0) = (1/p) sum_{j=1}^p A_j = (1/k) sum_{i=1}^k A_i : k INDEPENDENT summands.
+  ||A|| <= 2m and A is PSD, so ||A - EA|| <= 2m =: R_A (k-free normalisation).
+  v := ||E A^2||;   standard proxy v_std := R_A^2 = 4m^2;   kappa := v_std / v.
+  Width certificate (matrix Bernstein for X_i = (A_i - E A_i)/k, two-sided, deviation t,
+  failure probability delta) with the constant of the Lean statement: `Matrix.bernstein_full`
+  bounds the one-sided tail by 2m exp(-t^2/(2v + 2 R t/3)); applying it to +-X and a union
+  bound gives 4m.  Hence
+     k*(v) = log(4m/delta) * (2 v + 2 R_A t / 3) / t^2   independent pairs,  p* = 2 k*.
+  The ratio p*_std / p*_tight does not depend on these constants.
+  These are ESTIMATED certificate widths: v is a Monte Carlo plug-in estimate (it can
+  underestimate the true proxy), so as a sensitivity check we also report a
+  HEURISTIC margin (no coverage level is claimed)
+     v_plus = v_hat + 3 * ||SE||_F,
+  where SE is the batch-means standard error of each entry of the MC estimate of E[A^2|X]
+  (20 batches), motivated by | ||M|| - ||M_hat|| | <= ||M - M_hat||_F.
 
 Outputs
   (1) population kappa (inputs also averaged): by exchangeability
@@ -25,8 +33,10 @@ Outputs
       q0, q1 by deterministic Gauss-Hermite / Gauss-Jacobi quadrature.
   (2) data-conditional Sigma(X) = E_w[A^2 | X] for 10 seeded draws of X, by Monte Carlo
       over w; kappa(X), p*(X); also lambda_0(X) = lambda_min(E_w[A | X]) (population NTK on
-      fixed data, Lean hypothesis `hpop`), by deterministic 2-D Gauss-Hermite quadrature.
-  (3) the (m, d) sweep of the population kappa, and the tail-probability ablation.
+      fixed data, Lean hypothesis `hpop`), by deterministic 2-D Gauss-Hermite quadrature
+      (a numerical estimate; quadrature error is not bounded rigorously).
+  (3) the (m, d) sweep of the population kappa.
+  (4) a Monte Carlo stability check.
 Seeds are fixed; rerunning reproduces every number in the paper.
 """
 import numpy as np
@@ -66,24 +76,35 @@ def q0_q1(d):
 def kappa_pop(m, q0, q1):
     return 4.0 * m * m / (q0 + (m - 1) * q1)
 
-def pstar(v, m, t, delta):
+def kstar(v, m, t, delta):
+    """Number of independent neuron pairs k* from the two-sided Bernstein tail (constant 4m)."""
     RA = 2.0 * m
     return np.log(4 * m / delta) * (2 * v + 2 * RA * t / 3) / t ** 2
+
+def pstar(v, m, t, delta):
+    """Total width p* = 2 k* (paired initialisation)."""
+    return 2.0 * kstar(v, m, t, delta)
 
 # ---------- Monte Carlo pieces ----------
 def sphere(rng, m, d):
     X = rng.standard_normal((m, d))
     return X / np.linalg.norm(X, axis=1, keepdims=True)
 
-def cond_moments(X, rng, nw, B=20000):
-    """MC estimates of E_w[A^2 | X] and E_w[A | X]."""
+def cond_moments(X, rng, nw, B=20000, return_se=False):
+    """MC estimates of E_w[A^2 | X] and E_w[A | X] (and, optionally, the batch-means
+    standard-error matrix of the E_w[A^2 | X] estimate)."""
     m = X.shape[0]; G = X @ X.T
-    S2 = np.zeros((m, m)); S1 = np.zeros((m, m))
+    S2 = np.zeros((m, m)); S1 = np.zeros((m, m)); batches = []
     for _ in range(nw // B):
         Z = rng.standard_normal((B, X.shape[1])) @ X.T
         sv, dv = s(Z), ds(Z)
         A = sv[:, :, None] * sv[:, None, :] + dv[:, :, None] * dv[:, None, :] * G
-        S2 += np.matmul(A, A).sum(0); S1 += A.sum(0)
+        b2 = np.matmul(A, A).sum(0)
+        S2 += b2; S1 += A.sum(0); batches.append(b2 / B)
+    if return_se:
+        nb = len(batches)
+        se = np.std(np.array(batches), axis=0, ddof=1) / np.sqrt(nb)
+        return S2 / nw, S1 / nw, se
     return S2 / nw, S1 / nw
 
 def lam0_exact(X):
@@ -125,7 +146,7 @@ def main():
         q0, q1 = Q[d]; v = q0 + (m - 1) * q1
         ps, pt = pstar(4.0 * m * m, m, T, DELTA), pstar(v, m, T, DELTA)
         print(f"[pop] (d,m)=({d},{m}): ||E A^2||={v:.4f} kappa={kappa_pop(m, q0, q1):.4f} "
-              f"p*_std={ps:,.0f} p*_tight={pt:,.0f} ratio={ps / pt:.1f}")
+              f"p*_std={ps:,.0f} p*_tight={pt:,.0f} (total widths p=2k*) ratio={ps / pt:.1f}")
     print()
 
     # (3a) sweep of population kappa
@@ -137,11 +158,12 @@ def main():
     # (2) data-conditional
     for d, m, seed in ((8, 16, 1), (16, 32, 2)):
         rng = np.random.default_rng(seed)
-        ks, kcs, ratios, lams, vs, ps_l, pt_l, rat_l = [], [], [], [], [], [], [], []
+        ks, kcs, ratios, lams, vs, ps_l, pt_l, rat_l, vu = [], [], [], [], [], [], [], [], []
         for _ in range(10):
             X = sphere(rng, m, d)
-            S2, S1 = cond_moments(X, rng, nw=400_000)
+            S2, S1, SE = cond_moments(X, rng, nw=400_000, return_se=True)
             v = np.linalg.norm(S2, 2); vc = np.linalg.norm(S2 - S1 @ S1, 2)
+            vu.append(v + 3.0 * np.linalg.norm(SE, 'fro'))
             ks.append(4.0 * m * m / v); kcs.append(4.0 * m * m / vc); vs.append(v)
             ratios.append(pstar(4.0 * m * m, m, T, DELTA) / pstar(v, m, T, DELTA))
             lam = lam0_exact(X); lams.append(lam)
@@ -154,10 +176,18 @@ def main():
         print(f"   kappa(X)          : {f(ks)}")
         print(f"   kappa(X) centred  : {f(kcs)}")
         print(f"   p*_std/p*_tight(X): {f(ratios)}")
-        print(f"   p*_tight(X)       : min={min(pstar(v, m, T, DELTA) for v in vs):,.0f} "
-              f"median={np.median([pstar(v, m, T, DELTA) for v in vs]):,.0f} "
-              f"max={max(pstar(v, m, T, DELTA) for v in vs):,.0f}   (p*_std={pstar(4.0 * m * m, m, T, DELTA):,.0f}, "
+        print(f"   k*_tight(X) pairs : min={min(kstar(v, m, T, DELTA) for v in vs):,.0f} "
+              f"median={np.median([kstar(v, m, T, DELTA) for v in vs]):,.0f} "
+              f"max={max(kstar(v, m, T, DELTA) for v in vs):,.0f}   (k*_std={kstar(4.0 * m * m, m, T, DELTA):,.0f}, "
               f"log(4m/delta)={np.log(4 * m / DELTA):.4f})")
+        print(f"   p*_tight(X)=2k*   : min={min(pstar(v, m, T, DELTA) for v in vs):,.0f} "
+              f"median={np.median([pstar(v, m, T, DELTA) for v in vs]):,.0f} "
+              f"max={max(pstar(v, m, T, DELTA) for v in vs):,.0f}   (p*_std={pstar(4.0 * m * m, m, T, DELTA):,.0f})")
+        print(f"   v_plus(X) heuristic margin, no coverage claimed: min={min(vu):.3f} median={np.median(vu):.3f} max={max(vu):.3f}; "
+              f"max (v_plus-v)/v = {max((b - a) / a for a, b in zip(vs, vu)):.2%}")
+        rat_u = [pstar(4.0 * m * m, m, T, DELTA) / pstar(b, m, T, DELTA) for b in vu]
+        print(f"   at v_plus         : p*_tight in [{min(pstar(b, m, T, DELTA) for b in vu):,.0f}, "
+              f"{max(pstar(b, m, T, DELTA) for b in vu):,.0f}], ratio {f(rat_u)}, kappa {f([4.0*m*m/b for b in vu])}")
         print(f"   lambda_0(X)       : min={min(lams):.3f} median={np.median(lams):.3f} max={max(lams):.3f}")
         print(f"   at t=lambda_0(X)/2: p*_std in [{min(ps_l):,.0f}, {max(ps_l):,.0f}], "
               f"p*_tight in [{min(pt_l):,.0f}, {max(pt_l):,.0f}], ratio {f(rat_l)}")
@@ -174,16 +204,6 @@ def main():
     print(f"[mc-check] (d,m)=(8,16), first draw: kappa = {', '.join(f'{k:.3f}' for k in kk)} "
           f"(n_w = 4e5, 4e5, 1.6e6, 1.6e6); max relative spread = {(max(kk) - min(kk)) / np.median(kk):.2%}")
     print()
-
-    # (3b) tail ablation at p = 32, (d, m) = (8, 16), population v; K = sum_j X_j with
-    # X_j = (A_j - E A_j)/p: R = 2m/p, sigma^2_std = R^2 p, ||Sigma|| = ||E A^2||/p.
-    d, m, p = 8, 16, 32
-    q0, q1 = Q[d]; R = 2.0 * m / p; sstd = R * R * p; stight = (q0 + (m - 1) * q1) / p
-    print(f"[ablation] (p,d,m)=({p},{d},{m}): R={R} sigma2_std={sstd} ||Sigma||={stight:.4f}")
-    for tt in (1, 3, 5, 10):
-        Ps = np.exp(-tt * tt / (2 * sstd + 2 * R * tt / 3))
-        Pt = np.exp(-tt * tt / (2 * stight + 2 * R * tt / 3))
-        print(f"   t={tt:2d}: P_std={Ps:.3e} P_tight={Pt:.3e} ratio={Ps / Pt:.3g}")
 
 if __name__ == "__main__":
     main()
