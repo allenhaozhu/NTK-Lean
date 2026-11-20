@@ -114,6 +114,9 @@ import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 -- Sup-norm Hessian lower bound (tanh): obstructs the sup-norm hHess route
 #print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound
 #print axioms ProbabilityTheory.not_hHess_tanh_supNorm
+-- Sup-norm Hessian upper bound (tanh) and Theta(sqrt p) sandwich at (a,0)
+#print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_upper_bound
+#print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_theta
 EOF
 
 AXIOM_RC=0

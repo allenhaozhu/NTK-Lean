@@ -7,7 +7,7 @@ import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
 import NTK.MathlibExt.Probability.NTKTanhInstance
 
 /-!
-# A width-growing lower bound on the sup-norm Hessian of `fullNet`
+# Sup-norm Hessian of `fullNet`: matching `Θ(√m)` lower and upper bounds
 
 `Param d m` carries the product / Pi (i.e. **sup**) norm.  In that norm the
 operator norm of the second Fréchet derivative of the two-layer network
@@ -22,27 +22,27 @@ so whenever `σ''(0) = 0` (e.g. `σ = tanh`) the operator norm is at least
 
 ## Main results
 
-* `fullNet_supNorm_hessian_lower_bound` — general `C²` activation with
-  `σ''(0) = 0`: `2 √m |σ'(0)| ‖x‖ ≤ ‖D²f(a, 0)‖`.
-* `fullNet_tanh_supNorm_hessian_lower_bound` — `σ = Real.tanh`:
-  `2 √m ‖x‖ ≤ ‖D²f(a, 0)‖`.
-* `not_hHess_tanh_supNorm` — for `σ = tanh`, the hypothesis
-  `‖D²f(a, 0)‖ ≤ L₀ / √m` fails as soon as `L₀ < 2 m ‖x‖`; hence no
-  width-independent constant `L₀` satisfies it for all widths.
+* `fullNet_supNorm_hessian_lower_bound` (general `C²`, `σ''(0) = 0`) and
+  `fullNet_tanh_supNorm_hessian_lower_bound` (`tanh`): `2 √m ‖x‖ ≤ ‖D²f(a, 0)‖`
+  (with an extra factor `|σ'(0)|` in the general case).
+* `not_hHess_tanh_supNorm` — for `tanh`, `‖D²f(a, 0)‖ ≤ L₀ / √m` fails once
+  `L₀ < 2 m ‖x‖`: no width-independent `L₀` works for all widths.
+* `fullNet_supNorm_hessian_upper_bound` (`|σ'| ≤ Cp`, `|σ''| ≤ Cpp`) and
+  `fullNet_tanh_supNorm_hessian_upper_bound`: at any `θ` with `|θ.1 j| ≤ A`,
+  `‖D²f(θ)‖ ≤ √m (2 Cp ‖x‖ + A Cpp ‖x‖²)`; `fullNet_tanh_supNorm_hessian_theta`
+  combines both at `(a, 0)`: the sup-norm Hessian there is `Θ(√m)`.
 
 ## Scope
 
-These are **lower bounds only** (no matching upper bound is proved here).
-They refute the *pointwise* instance, at `z = (a, 0)` with zero biases, of
-the sup-norm Hessian hypothesis `hHess` of the conditional Taylor route in
-`ChizatBachAnalytical.lean`
-(`‖iteratedFDeriv ℝ 2 (fun θ' => fullNet σ b θ' x) z‖ ≤ L₀ / √m` for all
-`z` on a segment): for `tanh` and zero biases, `hHess` cannot hold with a
-width-independent `L₀` on any segment containing such a point.  Other
-points and nonzero biases are not covered.  This obstructs that sup-norm
-proof route.  They say nothing
-about gradient-flow trajectories or about the `ParamL2` (Euclidean) Hessian
-bounds, which are unaffected.
+The lower bounds refute the *pointwise* instance, at `z = (a, 0)` with zero
+biases, of the sup-norm hypothesis `hHess` of the conditional Taylor route in
+`ChizatBachAnalytical.lean` (`‖D²f(z)‖ ≤ L₀ / √m` for all `z` on a segment):
+for `tanh`, `hHess` cannot hold with a width-independent `L₀` on any segment
+containing such a point (other points and nonzero biases are not covered by
+the lower bound).  The upper bound holds at every `θ`, `b`, `x`; with the
+lower bound it pins the sup-norm order at `(a, 0)` to `√m`.  These results
+say nothing about gradient-flow trajectories or about the `ParamL2`
+(Euclidean) Hessian bounds, which are unaffected.
 -/
 
 namespace ProbabilityTheory
@@ -170,5 +170,110 @@ theorem not_hHess_tanh_supNorm
   have heq : 2 * Real.sqrt (m : ℝ) * ‖x‖ * Real.sqrt (m : ℝ) = 2 * (m : ℝ) * ‖x‖ := by
     linear_combination 2 * ‖x‖ * hsq
   linarith
+
+/-! ### Matching upper bound -/
+
+/-- **Sup-norm Hessian upper bound, general activation.**
+
+For a `C²` activation with `|σ'| ≤ Cp` and `|σ''| ≤ Cpp` everywhere, any
+biases `b`, any parameter `θ` whose output weights satisfy `|θ.1 j| ≤ A`
+(with `0 ≤ A`) and any input `x`, the operator norm (w.r.t. the sup norm on
+`Param d m`) of the second Fréchet derivative of `θ' ↦ fullNet σ b θ' x` at
+`θ` is at most `√m · (2 Cp ‖x‖ + A Cpp ‖x‖²)`.  Pointwise in `θ`; says
+nothing about gradient-flow trajectories. -/
+theorem fullNet_supNorm_hessian_upper_bound
+    (σ : ℝ → ℝ) (hσ : ContDiff ℝ 2 σ) {Cp Cpp : ℝ}
+    (hσ' : ∀ z, |deriv σ z| ≤ Cp) (hσ'' : ∀ z, |deriv (deriv σ) z| ≤ Cpp)
+    (b : Fin m → ℝ) (θ : Param d m) (x : EuclideanSpace ℝ (Fin d))
+    {A : ℝ} (hA : ∀ j, |θ.1 j| ≤ A) (hA_nn : 0 ≤ A) :
+    ‖iteratedFDeriv ℝ 2 (fun θ' : Param d m => fullNet σ b θ' x) θ‖ ≤
+      Real.sqrt (m : ℝ) * (2 * Cp * ‖x‖ + A * Cpp * ‖x‖ ^ 2) := by
+  have hCp : 0 ≤ Cp := (abs_nonneg _).trans (hσ' 0)
+  have hCpp : 0 ≤ Cpp := (abs_nonneg _).trans (hσ'' 0)
+  have hxn : 0 ≤ ‖x‖ := norm_nonneg x
+  have hK : 0 ≤ 2 * Cp * ‖x‖ + A * Cpp * ‖x‖ ^ 2 := by positivity
+  refine ContinuousMultilinearMap.opNorm_le_bound (by positivity) fun w => ?_
+  have hw : w = ![w 0, w 1] := by
+    ext i : 1
+    fin_cases i <;> rfl
+  set u := w 0
+  set v := w 1
+  rw [hw, Real.norm_eq_abs, fullNet_iteratedFDeriv_two_apply_closed_form σ hσ b θ x u v,
+    Fin.prod_univ_two]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  refine (hessianClosedForm_abs_le σ hCp hCpp hσ' hσ'' b θ x le_rfl hxn hA hA_nn u v).trans ?_
+  unfold hessianPointwiseSum
+  have hu1 : ∀ j, |u.1 j| ≤ ‖u‖ := fun j =>
+    (Real.norm_eq_abs (u.1 j) ▸ norm_le_pi_norm u.1 j).trans (norm_fst_le u)
+  have hv1 : ∀ j, |v.1 j| ≤ ‖v‖ := fun j =>
+    (Real.norm_eq_abs (v.1 j) ▸ norm_le_pi_norm v.1 j).trans (norm_fst_le v)
+  have hu2 : ∀ j, ‖u.2 j‖ ≤ ‖u‖ := fun j => (norm_le_pi_norm u.2 j).trans (norm_snd_le u)
+  have hv2 : ∀ j, ‖v.2 j‖ ≤ ‖v‖ := fun j => (norm_le_pi_norm v.2 j).trans (norm_snd_le v)
+  have hsum : ∑ j : Fin m,
+      (Cp * ‖x‖ * (|u.1 j| * ‖v.2 j‖ + |v.1 j| * ‖u.2 j‖)
+        + A * Cpp * ‖x‖ ^ 2 * ‖u.2 j‖ * ‖v.2 j‖) ≤
+      ∑ _j : Fin m, (2 * Cp * ‖x‖ + A * Cpp * ‖x‖ ^ 2) * (‖u‖ * ‖v‖) := by
+    refine Finset.sum_le_sum fun j _ => ?_
+    have e1 : |u.1 j| * ‖v.2 j‖ ≤ ‖u‖ * ‖v‖ :=
+      mul_le_mul (hu1 j) (hv2 j) (norm_nonneg _) (norm_nonneg _)
+    have e2 : |v.1 j| * ‖u.2 j‖ ≤ ‖u‖ * ‖v‖ := by
+      rw [mul_comm ‖u‖]; exact mul_le_mul (hv1 j) (hu2 j) (norm_nonneg _) (norm_nonneg _)
+    have e3 : ‖u.2 j‖ * ‖v.2 j‖ ≤ ‖u‖ * ‖v‖ :=
+      mul_le_mul (hu2 j) (hv2 j) (norm_nonneg _) (norm_nonneg _)
+    have hc1 : 0 ≤ Cp * ‖x‖ := by positivity
+    have hc2 : 0 ≤ A * Cpp * ‖x‖ ^ 2 := by positivity
+    have := mul_le_mul_of_nonneg_left (add_le_add e1 e2) hc1
+    have := mul_le_mul_of_nonneg_left e3 hc2
+    nlinarith
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
+  have hs : (1 / Real.sqrt (m : ℝ)) * (m : ℝ) = Real.sqrt (m : ℝ) := by
+    rcases Nat.eq_zero_or_pos m with h | h
+    · subst h; simp
+    · have hs : 0 < Real.sqrt (m : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast h)
+      field_simp
+      exact (Real.sq_sqrt (Nat.cast_nonneg m)).symm
+  calc (1 / Real.sqrt (m : ℝ)) * ∑ j : Fin m,
+        (Cp * ‖x‖ * (|u.1 j| * ‖v.2 j‖ + |v.1 j| * ‖u.2 j‖)
+          + A * Cpp * ‖x‖ ^ 2 * ‖u.2 j‖ * ‖v.2 j‖)
+      ≤ (1 / Real.sqrt (m : ℝ)) *
+          ((m : ℝ) * ((2 * Cp * ‖x‖ + A * Cpp * ‖x‖ ^ 2) * (‖u‖ * ‖v‖))) :=
+        mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ = ((1 / Real.sqrt (m : ℝ)) * (m : ℝ)) *
+          (2 * Cp * ‖x‖ + A * Cpp * ‖x‖ ^ 2) * (‖u‖ * ‖v‖) := by ring
+    _ = Real.sqrt (m : ℝ) * (2 * Cp * ‖x‖ + A * Cpp * ‖x‖ ^ 2) * (‖u‖ * ‖v‖) := by
+        rw [hs]
+
+/-- **Sup-norm Hessian upper bound for `tanh`.**
+
+For `σ = Real.tanh`, any biases `b`, any parameter `θ` with `|θ.1 j| ≤ A`
+(`0 ≤ A`) and any input `x`:
+`‖D²f(θ)‖ ≤ √m · (2 ‖x‖ + A ‖x‖²)` in the sup norm on `Param d m`.
+Pointwise in `θ`; says nothing about gradient-flow trajectories. -/
+theorem fullNet_tanh_supNorm_hessian_upper_bound
+    (b : Fin m → ℝ) (θ : Param d m) (x : EuclideanSpace ℝ (Fin d))
+    {A : ℝ} (hA : ∀ j, |θ.1 j| ≤ A) (hA_nn : 0 ≤ A) :
+    ‖iteratedFDeriv ℝ 2 (fun θ' : Param d m => fullNet Real.tanh b θ' x) θ‖ ≤
+      Real.sqrt (m : ℝ) * (2 * ‖x‖ + A * ‖x‖ ^ 2) := by
+  have h := fullNet_supNorm_hessian_upper_bound Real.tanh NTK.Tanh.contDiff_two_tanh
+    NTK.Tanh.abs_deriv_tanh_le_one NTK.Tanh.abs_deriv_deriv_tanh_le_one b θ x hA hA_nn
+  simpa only [mul_one] using h
+
+/-- **Sup-norm Hessian of `tanh` at `(a, 0)` is `Θ(√m)`.**
+
+For `σ = Real.tanh`, width `m ≥ 1`, output weights `a` with `|a j| ≤ A`,
+zero input weights, zero biases and any `x ≠ 0`:
+`2 √m ‖x‖ ≤ ‖D²f(a, 0)‖ ≤ √m · (2 ‖x‖ + A ‖x‖²)` in the sup norm on
+`Param d m`.  Pointwise at `(a, 0)`; says nothing about gradient-flow
+trajectories. -/
+theorem fullNet_tanh_supNorm_hessian_theta
+    (hm : 0 < m) (a : Fin m → ℝ) {A : ℝ} (hA : ∀ j, |a j| ≤ A)
+    (x : EuclideanSpace ℝ (Fin d)) (hx : x ≠ 0) :
+    2 * Real.sqrt (m : ℝ) * ‖x‖ ≤
+        ‖iteratedFDeriv ℝ 2 (fun θ : Param d m => fullNet Real.tanh 0 θ x) (a, 0)‖ ∧
+      ‖iteratedFDeriv ℝ 2 (fun θ : Param d m => fullNet Real.tanh 0 θ x) (a, 0)‖ ≤
+        Real.sqrt (m : ℝ) * (2 * ‖x‖ + A * ‖x‖ ^ 2) := by
+  have hA_nn : 0 ≤ A := (abs_nonneg _).trans (hA ⟨0, hm⟩)
+  exact ⟨fullNet_tanh_supNorm_hessian_lower_bound hm a x hx,
+    fullNet_tanh_supNorm_hessian_upper_bound 0 (a, 0) x hA hA_nn⟩
 
 end ProbabilityTheory
