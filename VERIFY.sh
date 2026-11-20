@@ -80,6 +80,7 @@ import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 import NTK.MathlibExt.Probability.NTKSupNormHessianInitWhp
 import NTK.MathlibExt.Calculus.FullNetworkSupNormTaylorRemainder
 import NTK.MathlibExt.Probability.NTKLazyTrainingWhpExistsTightened
+import NTK.MathlibExt.Probability.NTKPopulationPosDefTanh
 
 -- End-to-end lazy training (w.h.p., existence + uniqueness + decay, all T)
 #print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform
@@ -91,6 +92,11 @@ import NTK.MathlibExt.Probability.NTKLazyTrainingWhpExistsTightened
 #print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_rowcov
 #print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_rowcov_tanh
 #print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_of_rowcov
+-- lam0 > 0 for tanh: distinct inputs + full-support law (e.g. N(0,I) x N(0,1))
+#print axioms ProbabilityTheory.populationFullNTK_tanh_posDef
+#print axioms ProbabilityTheory.exists_lam0_populationFullNTK_tanh
+#print axioms ProbabilityTheory.exists_lam0_populationFullNTK_tanh_stdGaussian
+#print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_tanh_of_injective
 #print axioms ProbabilityTheory.empiricalFullNTK_coercive_whp_proxy
 #print axioms ProbabilityTheory.norm_fullNTKCentredSecondMoment_le_secondMoment
 #print axioms ProbabilityTheory.norm_centredFull_le_tight

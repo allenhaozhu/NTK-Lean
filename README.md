@@ -26,7 +26,8 @@ formalisation exposed:
    initialisation, gradient flow exists, is unique and drives the training
    residual to zero exponentially fast with probability at least `1 − δ`,
    assuming only the data non-degeneracy condition `λ₀ > 0` and explicit
-   width conditions. Initial coercivity (matrix Bernstein), kernel drift,
+   width conditions. For `tanh`, `λ₀ > 0` is itself proved whenever the
+   inputs are distinct and the weight–bias law has full support. Initial coercivity (matrix Bernstein), kernel drift,
    the movement bootstrap, the residual ODE and existence/uniqueness of the
    flow are proved, not assumed. The theorem is instantiated in Lean for
    `σ = tanh`.
@@ -74,7 +75,14 @@ Setting and hypotheses (all explicit in the Lean statement):
   `|tanh′| ≤ 1`, `tanh′` is 1-Lipschitz; also `tanh ∈ C²`, `|tanh″| ≤ 1` for
   the `L²` lemma);
 - **data assumption**: `λ_min(population NTK under ν) ≥ λ₀ > 0`
-  (hypothesis `hpop`), the standard non-degeneracy assumption. It is not
+  (hypothesis `hpop`), the standard non-degeneracy assumption. For `tanh`
+  it is proved (`populationFullNTK_tanh_posDef`,
+  `exists_lam0_populationFullNTK_tanh`; Gaussian instance
+  `exists_lam0_populationFullNTK_tanh_stdGaussian` for
+  `N(0, I_d) ⊗ N(0, 1)`) whenever the inputs are distinct and `ν` has full
+  support, and `fullNet_gradient_flow_lazy_training_whp_exists_uniform_tanh_of_injective`
+  is the `tanh` end-to-end theorem with `hpop` discharged. This gives the
+  existence of `λ₀`, not its value. In general it is not
   automatic: for an arbitrary `ν` it can fail (e.g. for `ν` a point mass at
   `w = 0, b = 0` and `σ = tanh`, `tanh 0 = 0` and `tanh′ 0 = 1` give the
   input Gram matrix `⟨x_a, x_b⟩` as population NTK, which is singular
@@ -82,8 +90,9 @@ Setting and hypotheses (all explicit in the Lean statement):
   `w ~ N(0, I_d)` with zero bias and pairwise non-parallel inputs, for ReLU (Du et al.,
   ICLR 2019, Thm. 3.1) and for analytic non-polynomial activations such as
   tanh (Du et al., ICML 2019); these concern the `σ′σ′⟨x, x′⟩` block, which
-  the full population NTK dominates. `hpop` is kept as an assumption and is
-  **not** proved in Lean for any concrete `ν`;
+  the full population NTK dominates. `hpop` remains an assumption of the
+  general theorem and of the original `tanh` instance; it is discharged by
+  `…_tanh_of_injective` for distinct inputs and a full-support `ν` (see above);
 - **explicit width conditions**: two matrix-Bernstein width bounds
   (`ntkBernsteinWidth … ≤ k`) and two movement/drift conditions
   (`gfMovementBound … < 1`, `n · gfDriftConst · gfMovementBound < λ₀/4`),
@@ -213,7 +222,11 @@ above; their docstrings say so.
   `chizat_bach_energy_movement_L2_bounded` are the special case `ρ = Kmax`
   (which for an NTK flow requires `λ_max/λ_min ≲ 2`); "unconditional" in
   those names refers only to the Hessian bound being proved.
-- `λ₀ > 0` for a concrete initialisation law is not proved.
+- `λ₀ > 0` is proved only for `tanh` with a full-support weight–bias law,
+  and only as existence: the explicit widths still depend on an unknown
+  `λ₀`, and the zero-bias setting of the numerical `λ₀` estimates is not
+  covered (with zero bias, `tanh` odd and `tanh′` even make the population
+  NTK singular for inputs `x` and `−x`).
 - Non-smooth activations (ReLU, clipped-ReLU) are not covered by the
   formal chain.
 
@@ -258,6 +271,7 @@ can be regenerated from source with `python3 scripts/extract_signatures.py`
 | Row-covariance Loewner bridge | `MatrixAnalysis/RowCovarianceLoewner.lean` | `Matrix.row_covariance_loewner_bound` |
 | Row-covariance Bernstein (generic) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `ProbabilityTheory.ntk_matrix_bernstein_tightened` |
 | End-to-end theorem with the row-covariance proxy (and `tanh`); `‖E(A−EA)²‖ ≤ ‖E A²‖`; original theorem recovered | `Probability/NTKLazyTrainingWhpExistsTightened.lean` | `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_rowcov`, `…_rowcov_tanh`, `ProbabilityTheory.norm_fullNTKCentredSecondMoment_le_secondMoment`, `…_of_rowcov` |
+| `λ₀ > 0` for `tanh` (distinct inputs, full-support `ν`, e.g. Gaussian); end-to-end `tanh` theorem without `hpop` | `Probability/NTKPopulationPosDefTanh.lean` | `ProbabilityTheory.populationFullNTK_tanh_posDef`, `ProbabilityTheory.exists_lam0_populationFullNTK_tanh`, `ProbabilityTheory.exists_lam0_populationFullNTK_tanh_stdGaussian`, `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_tanh_of_injective` |
 | `L²` linearisation bound, separate `ρ`, `Kmax` (conditional) | `Calculus/FullNetworkSecondFrechet.lean` | `NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general` |
 | `L²` movement bound (conditional) | `Probability/ChizatBachEnergyMovementL2.lean` | `NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded_general` |
 | Sup-norm Hessian `≤ √p(2‖x‖ + A‖x‖²)` at every `θ` with `|a_j| ≤ A`, and `≥ √p‖x‖(1 − tanh²R)` at every `θ` with pre-activations `|z_j| ≤ R` (any biases), `tanh`; pointwise `hHess` bound fails there when `L₀ < p‖x‖(1 − tanh²R)` | `Calculus/FullNetworkSupNormHessianLowerBound.lean` | `ProbabilityTheory.fullNet_tanh_supNorm_hessian_upper_bound`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound`, `ProbabilityTheory.fullNet_supNorm_hessian_lower_bound_general`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_of_preact`, `ProbabilityTheory.not_hHess_tanh_supNorm_of_preact`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_theta`, `ProbabilityTheory.not_hHess_tanh_supNorm` |

@@ -24,6 +24,7 @@ import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 import NTK.MathlibExt.Probability.NTKSupNormHessianInitWhp
 import NTK.MathlibExt.Calculus.FullNetworkSupNormTaylorRemainder
 import NTK.MathlibExt.Probability.NTKLazyTrainingWhpExistsTightened
+import NTK.MathlibExt.Probability.NTKPopulationPosDefTanh
 import NTK.MathlibExt.Topology.UAT
 
 -- Foundational blocks (concentration, RKHS, kernels)
