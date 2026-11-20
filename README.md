@@ -40,11 +40,13 @@ formalisation exposed:
    103× at `(32, 16)`) in the estimated concentration-step width
    certificate on the paper's numerical instances.
    The ratios are **numerics**, not Lean theorems.
-3. **Parameter-norm observation (paper calculation, not Lean).** The
-   Hessian of the network has operator norm `Θ(√p)` on the sup-norm ball,
-   so the sup-norm Taylor *proof route* cannot give the `O(1/√p)`
-   linearisation rate; an `L²` parameter geometry does (the `L²` bound is
-   formalised as a *conditional* lemma, see below).
+3. **Parameter-norm observation (lower bound in Lean).** On a bounded
+   sup-norm parameter ball the largest operator norm of the network's
+   Hessian is `Θ(√p)`, so the sup-norm Taylor *proof route* cannot give
+   the `O(1/√p)` linearisation rate; an `L²` parameter geometry does (the
+   `L²` bound is formalised as a *conditional* lemma, see below). The
+   `Ω(√p)` lower bound is machine-checked for `tanh` at zero input weights
+   and biases; the matching upper bound is a paper calculation.
 
 ## What is verified
 
@@ -160,10 +162,15 @@ above; their docstrings say so.
   and ≈ 652), which is optimistic for tanh and is not the headline number.
   Earlier (rebuttal-stage) values 84/113 and 96×/67× were computed for
   clipped-ReLU; clipped-ReLU is no longer used.
-- **The `Θ(√p)` sup-norm Hessian lower bound** is a paper calculation; it
-  is not formalised here. It obstructs the sup-norm Taylor *proof route*
-  only; it does not show that linearisation fails along gradient-flow
-  trajectories.
+- **The matching `O(√p)` sup-norm Hessian upper bound** is a paper
+  calculation. The lower bound *is* formalised
+  (`fullNet_tanh_supNorm_hessian_lower_bound`: `‖D²f(a, 0)‖ ≥ 2√p‖x‖` for
+  `tanh`, zero biases, `x ≠ 0`; `not_hHess_tanh_supNorm`: the sup-norm
+  pointwise bound in `hHess` fails there whenever `L₀ < 2p‖x‖`, so with
+  zero biases `hHess` fails on any segment containing such a point; other
+  points and nonzero biases are not covered). Either way it
+  obstructs the sup-norm Taylor *proof route* only; it does not show that
+  linearisation fails along gradient-flow trajectories.
 - **The `L²` linearisation bound is conditional.**
   `NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general`
   (`Calculus/FullNetworkSecondFrechet.lean`) proves
@@ -222,6 +229,7 @@ can be regenerated from source with `python3 scripts/extract_signatures.py`
 | Row-covariance Bernstein (generic) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `ProbabilityTheory.ntk_matrix_bernstein_tightened` |
 | `L²` linearisation bound, separate `ρ`, `Kmax` (conditional) | `Calculus/FullNetworkSecondFrechet.lean` | `NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general` |
 | `L²` movement bound (conditional) | `Probability/ChizatBachEnergyMovementL2.lean` | `NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded_general` |
+| Sup-norm Hessian `≥ 2√p‖x‖` at `(a, 0)`, zero biases, `tanh`; pointwise `hHess` bound fails there when `L₀ < 2p‖x‖` | `Calculus/FullNetworkSupNormHessianLowerBound.lean` | `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound`, `ProbabilityTheory.not_hHess_tanh_supNorm` |
 | Earlier conditional carrier (superseded) | `Probability/NTKLazyTrainingEndToEnd.lean` | `NTK.ntk_lazy_training_carrier_parametric` |
 | Earlier conditional drift interface, `hmove` assumed (superseded) | `Probability/FullNTKLazyCarrier.lean` | `ProbabilityTheory.fullNetwork_lazy_kernel_drift_parametric` |
 | κ, population closed form (numerics only, `Float`) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `kappa`, `lamEA2`, `bernsteinWidthFloat` (`#eval`) |

@@ -20,6 +20,7 @@ import NTK.MathlibExt.MatrixAnalysis.RowCovarianceLoewner
 import NTK.MathlibExt.Probability.ChizatBachAnalytical
 import NTK.MathlibExt.Probability.ChizatBachEnergyMovementL2
 import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
+import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 import NTK.MathlibExt.Topology.UAT
 
 -- Foundational blocks (concentration, RKHS, kernels)

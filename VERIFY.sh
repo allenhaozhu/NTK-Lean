@@ -76,6 +76,7 @@ import NTK.MathlibExt.MatrixAnalysis.LiebTroppConcave
 import NTK.MathlibExt.MatrixAnalysis.RowCovarianceLoewner
 import NTK.MathlibExt.Probability.ChizatBachEnergyMovementL2
 import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
+import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 
 -- End-to-end lazy training (w.h.p., existence + uniqueness + decay, all T)
 #print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform
@@ -110,6 +111,9 @@ import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
 #print axioms NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded_general
 #print axioms NTK.MathlibExt.Probability.chizat_bach_analytical_softplus_L2_unconditional
 #print axioms NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general
+-- Sup-norm Hessian lower bound (tanh): obstructs the sup-norm hHess route
+#print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound
+#print axioms ProbabilityTheory.not_hHess_tanh_supNorm
 EOF
 
 AXIOM_RC=0
