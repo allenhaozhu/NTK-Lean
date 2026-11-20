@@ -132,8 +132,17 @@ above; their docstrings say so.
   `ProbabilityTheory.ntk_matrix_bernstein_tightened`: a generic Bernstein
   bound whose variance proxy is `‖Σᵢ E XᵢXᵢᴴ‖` instead of `R²·N` (with `N = k = p/2` independent summands in this
   application).
-- The end-to-end theorem currently uses the standard (untightened) width
-  condition; composing the row-covariance proxy into it is future work.
+- `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_rowcov`
+  (`Probability/NTKLazyTrainingWhpExistsTightened.lean`, plus a `_tanh`
+  instance): the end-to-end theorem with the two blockwise Bernstein width
+  conditions replaced by one proxy condition on the full pair matrix `A`,
+  `k ≥ log(4m/δ)(2v + 2Rt/3)/t²` at `t = λ₀/2`, for any
+  `R ≥ sup‖A − EA‖` and `v > 0` with `v ≥ ‖E(A − EA)²‖`. Lean proves
+  `v = ‖E A²‖` (the data-conditional proxy, when positive) and `R = m(M² + M′²X²)` (`2m` for `tanh`,
+  `X = 1`) admissible, and re-derives the original theorem from it
+  (`…_of_rowcov`). On the paper's numerical instances the drift condition still
+  dominates the end-to-end width, so there this sharpens the concentration
+  step only.
 
 ## What is NOT certified
 
@@ -185,9 +194,13 @@ above; their docstrings say so.
   fixed and `t = μ/2`, `hHess` fails at θ₀ unless `L₀ ≥ p‖x‖μ/2`, with
   probability `≥ 1 − exp(−kμ²/2)`. Together the
   bounds obstruct the sup-norm Taylor *proof route*, and the remainder
-  bound it yields is only `O(√p)`; they do not show that the remainder
-  itself is that large, or that linearisation fails along gradient-flow
-  trajectories.
+  bound it yields is only `O(√p)`. The remainder can be that large:
+  `fullNet_tanh_supNorm_taylor_remainder_eq` shows that at `(a, 0)` with
+  `Σ a_j = 0`, zero biases, the unit sup-norm step `(1, x/‖x‖)` has
+  first-order remainder exactly `√p tanh‖x‖`
+  (`not_fullNet_tanh_supNorm_taylor_remainder_le`: no `C/√p` bound with
+  `C < p tanh‖x‖`). That step moves every coordinate by `O(1)`; none of this
+  shows that linearisation fails along gradient-flow trajectories.
 - **The `L²` linearisation bound is conditional.**
   `NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general`
   (`Calculus/FullNetworkSecondFrechet.lean`) proves
@@ -244,10 +257,12 @@ can be regenerated from source with `python3 scripts/extract_signatures.py`
 | Matrix Bernstein inequality | `MatrixAnalysis/MatrixBernsteinFinal.lean` | `Matrix.bernstein_full` |
 | Row-covariance Loewner bridge | `MatrixAnalysis/RowCovarianceLoewner.lean` | `Matrix.row_covariance_loewner_bound` |
 | Row-covariance Bernstein (generic) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `ProbabilityTheory.ntk_matrix_bernstein_tightened` |
+| End-to-end theorem with the row-covariance proxy (and `tanh`); `‖E(A−EA)²‖ ≤ ‖E A²‖`; original theorem recovered | `Probability/NTKLazyTrainingWhpExistsTightened.lean` | `ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_rowcov`, `…_rowcov_tanh`, `ProbabilityTheory.norm_fullNTKCentredSecondMoment_le_secondMoment`, `…_of_rowcov` |
 | `L²` linearisation bound, separate `ρ`, `Kmax` (conditional) | `Calculus/FullNetworkSecondFrechet.lean` | `NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general` |
 | `L²` movement bound (conditional) | `Probability/ChizatBachEnergyMovementL2.lean` | `NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded_general` |
 | Sup-norm Hessian `≤ √p(2‖x‖ + A‖x‖²)` at every `θ` with `|a_j| ≤ A`, and `≥ √p‖x‖(1 − tanh²R)` at every `θ` with pre-activations `|z_j| ≤ R` (any biases), `tanh`; pointwise `hHess` bound fails there when `L₀ < p‖x‖(1 − tanh²R)` | `Calculus/FullNetworkSupNormHessianLowerBound.lean` | `ProbabilityTheory.fullNet_tanh_supNorm_hessian_upper_bound`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound`, `ProbabilityTheory.fullNet_supNorm_hessian_lower_bound_general`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_of_preact`, `ProbabilityTheory.not_hHess_tanh_supNorm_of_preact`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_theta`, `ProbabilityTheory.not_hHess_tanh_supNorm` |
 | W.h.p. at random init θ₀ (`tanh`, paired init, any law `ν`): `‖D²f(θ₀)‖ ≥ √p‖x‖(μ − t)`, `μ > 0`; `hHess` fails at θ₀ | `Probability/NTKSupNormHessianInitWhp.lean` | `ProbabilityTheory.tanhInitMean_pos`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_init_whp`, `ProbabilityTheory.not_hHess_tanh_supNorm_init_whp` |
+| Sup-norm Taylor remainder `= √p tanh‖x‖` on an explicit unit step (`tanh`, `(a, 0)`, `Σ a_j = 0`, zero biases) | `Calculus/FullNetworkSupNormTaylorRemainder.lean` | `ProbabilityTheory.fullNet_tanh_supNorm_taylor_remainder_eq`, `ProbabilityTheory.not_fullNet_tanh_supNorm_taylor_remainder_le` |
 | Earlier conditional carrier (superseded) | `Probability/NTKLazyTrainingEndToEnd.lean` | `NTK.ntk_lazy_training_carrier_parametric` |
 | Earlier conditional drift interface, `hmove` assumed (superseded) | `Probability/FullNTKLazyCarrier.lean` | `ProbabilityTheory.fullNetwork_lazy_kernel_drift_parametric` |
 | κ, population closed form (numerics only, `Float`) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `kappa`, `lamEA2`, `bernsteinWidthFloat` (`#eval`) |

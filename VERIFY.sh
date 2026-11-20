@@ -78,6 +78,8 @@ import NTK.MathlibExt.Probability.ChizatBachEnergyMovementL2
 import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
 import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 import NTK.MathlibExt.Probability.NTKSupNormHessianInitWhp
+import NTK.MathlibExt.Calculus.FullNetworkSupNormTaylorRemainder
+import NTK.MathlibExt.Probability.NTKLazyTrainingWhpExistsTightened
 
 -- End-to-end lazy training (w.h.p., existence + uniqueness + decay, all T)
 #print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform
@@ -85,6 +87,14 @@ import NTK.MathlibExt.Probability.NTKSupNormHessianInitWhp
 #print axioms ProbabilityTheory.measurableSet_setOf_antisymInit_coercive
 -- tanh instance of the end-to-end theorem and the tanh activation lemmas
 #print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_tanh
+-- end-to-end theorem with a free Bernstein variance proxy v (row-covariance composition)
+#print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_rowcov
+#print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_rowcov_tanh
+#print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform_of_rowcov
+#print axioms ProbabilityTheory.empiricalFullNTK_coercive_whp_proxy
+#print axioms ProbabilityTheory.norm_fullNTKCentredSecondMoment_le_secondMoment
+#print axioms ProbabilityTheory.norm_centredFull_le_tight
+#print axioms ProbabilityTheory.rowCov_centredFull_eq
 #print axioms NTK.Tanh.lipschitzWith_deriv_tanh
 #print axioms NTK.Tanh.contDiff_two_tanh
 #print axioms NTK.Tanh.abs_iteratedDeriv_two_tanh_le_one
@@ -124,6 +134,9 @@ import NTK.MathlibExt.Probability.NTKSupNormHessianInitWhp
 -- Sup-norm Hessian lower bound (tanh) at the paired random initialisation, w.h.p.
 #print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_init_whp
 #print axioms ProbabilityTheory.not_hHess_tanh_supNorm_init_whp
+-- sup-norm Taylor remainder is Theta(sqrt p) on an explicit unit step (tanh)
+#print axioms ProbabilityTheory.fullNet_tanh_supNorm_taylor_remainder_eq
+#print axioms ProbabilityTheory.not_fullNet_tanh_supNorm_taylor_remainder_le
 EOF
 
 AXIOM_RC=0

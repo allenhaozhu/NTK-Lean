@@ -22,6 +22,8 @@ import NTK.MathlibExt.Probability.ChizatBachEnergyMovementL2
 import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
 import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 import NTK.MathlibExt.Probability.NTKSupNormHessianInitWhp
+import NTK.MathlibExt.Calculus.FullNetworkSupNormTaylorRemainder
+import NTK.MathlibExt.Probability.NTKLazyTrainingWhpExistsTightened
 import NTK.MathlibExt.Topology.UAT
 
 -- Foundational blocks (concentration, RKHS, kernels)
