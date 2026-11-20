@@ -117,6 +117,9 @@ import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 -- Sup-norm Hessian upper bound (tanh) and Theta(sqrt p) sandwich at (a,0)
 #print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_upper_bound
 #print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_theta
+-- Sup-norm Hessian lower bound (tanh) at every theta with bounded pre-activations
+#print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_of_preact
+#print axioms ProbabilityTheory.not_hHess_tanh_supNorm_of_preact
 EOF
 
 AXIOM_RC=0
