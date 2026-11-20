@@ -77,6 +77,7 @@ import NTK.MathlibExt.MatrixAnalysis.RowCovarianceLoewner
 import NTK.MathlibExt.Probability.ChizatBachEnergyMovementL2
 import NTK.MathlibExt.Calculus.FullNetworkSecondFrechet
 import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
+import NTK.MathlibExt.Probability.NTKSupNormHessianInitWhp
 
 -- End-to-end lazy training (w.h.p., existence + uniqueness + decay, all T)
 #print axioms ProbabilityTheory.fullNet_gradient_flow_lazy_training_whp_exists_uniform
@@ -120,6 +121,9 @@ import NTK.MathlibExt.Calculus.FullNetworkSupNormHessianLowerBound
 -- Sup-norm Hessian lower bound (tanh) at every theta with bounded pre-activations
 #print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_of_preact
 #print axioms ProbabilityTheory.not_hHess_tanh_supNorm_of_preact
+-- Sup-norm Hessian lower bound (tanh) at the paired random initialisation, w.h.p.
+#print axioms ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_init_whp
+#print axioms ProbabilityTheory.not_hHess_tanh_supNorm_init_whp
 EOF
 
 AXIOM_RC=0

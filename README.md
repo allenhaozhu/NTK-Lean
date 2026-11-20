@@ -46,7 +46,9 @@ formalisation exposed:
    bounded independently of `p`, so the sup-norm Taylor *proof route*
    cannot give the `O(1/√p)` linearisation rate; an `L²` parameter geometry
    does (the `L²` bound is formalised as a *conditional* lemma, see below).
-   Both bounds are machine-checked for `tanh`, for any frozen biases.
+   Both bounds are machine-checked for `tanh`, for any frozen biases, and
+   the lower bound also holds with high probability at the random paired
+   initialisation θ₀ (the start of every Taylor segment).
 
 ## What is verified
 
@@ -172,11 +174,16 @@ above; their docstrings say so.
   `fullNet_tanh_supNorm_hessian_lower_bound_of_preact` gives
   `≥ √p‖x‖(1 − tanh²R)`, and `not_hHess_tanh_supNorm_of_preact`: the
   pointwise `hHess` bound fails there whenever `L₀ < p‖x‖(1 − tanh²R)`).
-  The `(a, 0)`, zero-bias versions give the sharper constant `2`. Not
-  formalised: that i.i.d. Gaussian initial weights (fixed `x ≠ 0`, zero or
-  uniformly bounded biases) keep the average of `|σ'(z_j)|` bounded below
-  (true w.h.p. by the law of large numbers; the maximum `|z_j|` grows like
-  `√log p`, so the all-neurons `_of_preact` form does not apply directly). Together the
+  The `(a, 0)`, zero-bias versions give the sharper constant `2`. At
+  random initialisation (the main theorem's model: `k = p/2` pairs
+  `(w_i, b_i)` iid from any law `ν`), `tanhInitMean_pos` gives
+  `μ = E tanh'(⟨w, x⟩ + b) > 0` and
+  `fullNet_tanh_supNorm_hessian_lower_bound_init_whp` gives
+  `‖D²f(θ₀)‖ ≥ √p‖x‖(μ − t)` except with probability `≤ exp(−2kt²)`
+  (Hoeffding); `not_hHess_tanh_supNorm_init_whp`: `hHess` then fails at θ₀
+  unless `L₀ ≥ p‖x‖(μ − t)`. Informative for `0 < t < μ`; e.g. with `x`, `ν`
+  fixed and `t = μ/2`, `hHess` fails at θ₀ unless `L₀ ≥ p‖x‖μ/2`, with
+  probability `≥ 1 − exp(−kμ²/2)`. Together the
   bounds obstruct the sup-norm Taylor *proof route*, and the remainder
   bound it yields is only `O(√p)`; they do not show that the remainder
   itself is that large, or that linearisation fails along gradient-flow
@@ -240,6 +247,7 @@ can be regenerated from source with `python3 scripts/extract_signatures.py`
 | `L²` linearisation bound, separate `ρ`, `Kmax` (conditional) | `Calculus/FullNetworkSecondFrechet.lean` | `NTK.MathlibExt.Probability.chizat_bach_analytical_L2_general` |
 | `L²` movement bound (conditional) | `Probability/ChizatBachEnergyMovementL2.lean` | `NTK.MathlibExt.Probability.chizat_bach_energy_movement_L2_bounded_general` |
 | Sup-norm Hessian `≤ √p(2‖x‖ + A‖x‖²)` at every `θ` with `|a_j| ≤ A`, and `≥ √p‖x‖(1 − tanh²R)` at every `θ` with pre-activations `|z_j| ≤ R` (any biases), `tanh`; pointwise `hHess` bound fails there when `L₀ < p‖x‖(1 − tanh²R)` | `Calculus/FullNetworkSupNormHessianLowerBound.lean` | `ProbabilityTheory.fullNet_tanh_supNorm_hessian_upper_bound`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound`, `ProbabilityTheory.fullNet_supNorm_hessian_lower_bound_general`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_of_preact`, `ProbabilityTheory.not_hHess_tanh_supNorm_of_preact`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_theta`, `ProbabilityTheory.not_hHess_tanh_supNorm` |
+| W.h.p. at random init θ₀ (`tanh`, paired init, any law `ν`): `‖D²f(θ₀)‖ ≥ √p‖x‖(μ − t)`, `μ > 0`; `hHess` fails at θ₀ | `Probability/NTKSupNormHessianInitWhp.lean` | `ProbabilityTheory.tanhInitMean_pos`, `ProbabilityTheory.fullNet_tanh_supNorm_hessian_lower_bound_init_whp`, `ProbabilityTheory.not_hHess_tanh_supNorm_init_whp` |
 | Earlier conditional carrier (superseded) | `Probability/NTKLazyTrainingEndToEnd.lean` | `NTK.ntk_lazy_training_carrier_parametric` |
 | Earlier conditional drift interface, `hmove` assumed (superseded) | `Probability/FullNTKLazyCarrier.lean` | `ProbabilityTheory.fullNetwork_lazy_kernel_drift_parametric` |
 | κ, population closed form (numerics only, `Float`) | `Probability/NTKConcentrationMatrixBernsteinTightened.lean` | `kappa`, `lamEA2`, `bernsteinWidthFloat` (`#eval`) |
